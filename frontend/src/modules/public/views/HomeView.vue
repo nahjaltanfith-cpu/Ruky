@@ -159,7 +159,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
               <h3 :class="['relative mt-6 text-xl font-bold', onHover]">{{ goal.title }}</h3>
               <p :class="['relative mt-3 grow text-sm', goal.tone.text, onHover]">{{ goal.text }}</p>
               <span :class="['relative mt-6 inline-flex items-center gap-2 text-sm font-bold', onHover]">
-                اعرف المزيد
+                المزيد
                 <ArrowLeft :size="16" :stroke-width="1.5" aria-hidden="true" />
               </span>
             </RouterLink>
