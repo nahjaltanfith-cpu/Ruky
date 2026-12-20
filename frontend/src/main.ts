@@ -7,6 +7,12 @@ import router from './router'
 import { setUnauthenticatedHandler } from './core/api/client'
 import { useAuthStore } from './modules/admin/stores/auth'
 
+// Mobile browser bar color: the brand navy, read from the tokens (index.html stays free of raw values).
+const themeColor = document.createElement('meta')
+themeColor.name = 'theme-color'
+themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--color-navy').trim()
+document.head.append(themeColor)
+
 const app = createApp(App)
 
 app.use(createPinia())

@@ -1,0 +1,20 @@
+{
+  "name": "جمعية رُقي لتمكين رأس المال البشري",
+  "short_name": "رُقي",
+  "description": "نؤهّل الكفاءات الوطنية الشابة وممارسي الموارد البشرية بمهارات سوق العمل، عبر برامج تدريب تطبيقية مع جهات التوظيف وحلول استشارية مبنية على أطر جدارات معتمدة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#15203C",
+  "categories": ["education", "business"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

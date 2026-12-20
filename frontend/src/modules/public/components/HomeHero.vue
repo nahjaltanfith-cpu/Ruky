@@ -21,7 +21,13 @@ const byLength = programs.slice(0, 3).map((p) => p.title.length).sort((a, b) => 
 const chips = programs.slice(0, 3).map((p, i) => ({
   ...p,
   icon: programIcons[i],
-  order: `${mobileOrder[byLength.indexOf(p.title.length)]} md:order-none`,
+  // Phone: the two shorter chips share a row, the longest takes the full row under them.
+  // Class names stay whole literals so Tailwind can find them.
+  order: [
+    mobileOrder[byLength.indexOf(p.title.length)],
+    'md:order-none',
+    byLength.indexOf(p.title.length) === 2 ? 'col-span-2 md:col-span-1' : '',
+  ],
 }))
 
 /** Concentric ring sizes behind the hero photo (mobile → desktop). */
@@ -50,16 +56,17 @@ const floatCards = [
 
     <div class="relative mx-auto grid max-w-content gap-12 px-6 py-16 md:min-h-160 md:grid-cols-12 md:items-center md:pt-20 md:pb-32">
       <!-- Copy -->
-      <div class="md:col-span-6">
+      <!-- Mobile: centered copy; md+: start-aligned -->
+      <div class="text-center md:col-span-6 md:text-start">
         <h1 class="text-2xl leading-normal font-extrabold md:text-3xl">
           نبني مهارات الكفاءات<br class="hidden md:block" />
           الوطنية، خطوةً بخطوة.
         </h1>
-        <p class="mt-6 max-w-narrow text-lg text-ink-muted">
+        <p class="mx-auto mt-6 max-w-narrow text-lg text-ink-muted md:mx-0">
           نؤهّل الخريجين وممارسي الموارد البشرية ببرامج تدريب تطبيقية مع جهات التوظيف، وندعم الجهات بحلول
           استشارية مبنية على أطر جدارات معتمدة.
         </p>
-        <div class="mt-10 flex flex-wrap items-center gap-3">
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-3 md:justify-start">
           <!-- Hover: both buttons fill from the center outward -->
           <RouterLink :to="{ name: 'donate' }" :class="[btn, 'donate-btn group relative overflow-hidden bg-accent text-white']">
             <span
@@ -82,11 +89,11 @@ const floatCards = [
 
         <p class="mt-14 font-heading text-lg font-bold">برامجنا</p>
         <!-- md+: the three chips stay on one row and may run over into the visual column -->
-        <ul class="relative z-10 mt-4 flex flex-wrap gap-3 md:w-max md:flex-nowrap">
+        <ul class="relative z-10 mt-4 grid grid-cols-2 gap-3 md:flex md:w-max md:flex-nowrap">
           <li v-for="c in chips" :key="c.slug" :class="c.order">
             <RouterLink
               :to="{ name: 'programs', hash: `#${c.slug}` }"
-              class="group relative flex items-center gap-3 overflow-hidden whitespace-nowrap bg-white px-4 py-3 text-sm font-medium text-navy transition-colors duration-300 ease-brand hover:text-white focus-visible:text-white active:translate-y-px"
+              class="group relative flex h-full flex-col items-center justify-center gap-2 overflow-hidden bg-white px-2 py-3 text-sm font-medium whitespace-nowrap text-navy md:flex-row md:justify-start md:gap-3 md:px-4 transition-colors duration-300 ease-brand hover:text-white focus-visible:text-white active:translate-y-px"
             >
               <!-- White chip; hover is the inverse: a navy fill grows from the center outward, text and icon turn white -->
               <span class="fill-center absolute inset-0 bg-navy" aria-hidden="true" />
