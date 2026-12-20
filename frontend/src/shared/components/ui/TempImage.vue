@@ -69,7 +69,8 @@ const src = computed(() => {
   <div v-if="bare" class="overflow-hidden">
     <img :src="src" alt="" class="size-full object-cover" />
   </div>
-  <div v-else :class="['overflow-hidden rounded-md', ratio, tone === 'sand' ? 'bg-surface-2' : 'bg-surface']">
+  <!-- Square corners: the brand is built on squares (logo, pattern) -->
+  <div v-else :class="['overflow-hidden', ratio, tone === 'sand' ? 'bg-surface-2' : 'bg-surface']">
     <img :src="src" :alt="label" loading="lazy" class="size-full object-cover" />
   </div>
 </template>

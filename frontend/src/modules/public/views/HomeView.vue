@@ -142,7 +142,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
           <li class="flex">
             <RouterLink
               :to="goal.to"
-              :class="['group relative flex w-full flex-col overflow-hidden p-8 active:translate-y-px', goal.tone.tile]"
+              :class="[
+                'group relative flex w-full flex-col items-center overflow-hidden p-8 text-center active:translate-y-px md:items-start md:text-start',
+                goal.tone.tile,
+              ]"
             >
               <span :class="['fill-center absolute inset-0', goal.tone.fill]" aria-hidden="true" />
               <span :class="['relative inline-flex size-12 items-center justify-center rounded-full', goal.tone.icon]">
