@@ -16,8 +16,11 @@ php artisan migrate --force
 php artisan db:seed --class='Database\Seeders\RolesAndPermissionsSeeder' --force
 php artisan db:seed --class='Database\Seeders\SettingsSeeder' --force
 
+# API only (no Blade views): cache config, routes and events.
 php artisan optimize:clear
-php artisan optimize
+php artisan config:cache
+php artisan route:cache
+php artisan event:cache
 
 # Public uploads: public_html/storage -> ~/ruky-app/storage/app/public
 ln -sfn "$APP_DIR/storage/app/public" "$PUBLIC_DIR/storage"
