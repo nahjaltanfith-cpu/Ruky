@@ -1,24 +1,17 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { useSiteSettingsStore } from '../stores/settings'
+import SiteHeader from '../components/SiteHeader.vue'
+import SiteFooter from '../components/SiteFooter.vue'
 
-// Structure only: visual design is owned by the design system skill.
-const site = useSiteSettingsStore()
-onMounted(() => site.load().catch(() => undefined))
+// Static content for now (src/modules/public/content/site.ts). The CMS settings store
+// (stores/settings.ts) is kept for when the backend is wired in.
 </script>
 
 <template>
-  <div class="public-layout">
-    <header>
-      <RouterLink :to="{ name: 'home' }">{{ site.get<string>('general', 'site_name') }}</RouterLink>
-      <nav>
-        <RouterLink :to="{ name: 'posts' }">الأخبار</RouterLink>
-        <RouterLink :to="{ name: 'contact' }">تواصل معنا</RouterLink>
-      </nav>
-    </header>
-    <main>
+  <div class="flex min-h-dvh flex-col">
+    <SiteHeader />
+    <main id="main" class="flex-1">
       <RouterView />
     </main>
-    <footer />
+    <SiteFooter />
   </div>
 </template>

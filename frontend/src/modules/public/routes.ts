@@ -1,26 +1,65 @@
 import type { RouteRecordRaw } from 'vue-router'
 import PublicLayout from './layouts/PublicLayout.vue'
 
+/**
+ * Pages open to visitors. Every other public page keeps its URL and route name (so links keep working)
+ * but shows the "under construction" view between the header and the footer.
+ * To open a page, add its route name here.
+ */
+const openPages = new Set<string>(['home'])
+
+type Lazy = () => Promise<unknown>
+const underConstruction: Lazy = () => import('./views/UnderConstructionView.vue')
+
+/** The real page when it is open, the "under construction" view otherwise. */
+const page = (name: string, component: Lazy) => (openPages.has(name) ? component : underConstruction)
+
 /** Public website routes. Lazy-loaded so the CMS code never ships to visitors. */
 export const publicRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: PublicLayout,
     children: [
-      { path: '', name: 'home', component: () => import('./views/HomeView.vue') },
-      { path: 'posts', name: 'posts', component: () => import('./views/PostListView.vue') },
+      { path: '', name: 'home', component: page('home', () => import('./views/HomeView.vue')) },
+      { path: 'about', name: 'about', component: page('about', () => import('./views/AboutView.vue')) },
+      { path: 'board', name: 'board', component: page('board', () => import('./views/BoardView.vue')) },
       {
-        path: 'posts/:slug',
-        name: 'post',
-        component: () => import('./views/PostDetailView.vue'),
-        props: true,
+        path: 'programs',
+        name: 'programs',
+        component: page('programs', () => import('./views/ProgramsView.vue')),
       },
-      { path: 'contact', name: 'contact', component: () => import('./views/ContactView.vue') },
+      {
+        path: 'services',
+        name: 'services',
+        component: page('services', () => import('./views/ServicesView.vue')),
+      },
+      {
+        path: 'governance',
+        name: 'governance',
+        component: page('governance', () => import('./views/GovernanceView.vue')),
+      },
+      {
+        path: 'volunteer',
+        name: 'volunteer',
+        component: page('volunteer', () => import('./views/VolunteerView.vue')),
+      },
+      { path: 'donate', name: 'donate', component: page('donate', () => import('./views/DonateView.vue')) },
+      {
+        path: 'contact',
+        name: 'contact',
+        component: page('contact', () => import('./views/ContactView.vue')),
+      },
       {
         path: 'p/:slug',
         name: 'page',
-        component: () => import('./views/PageView.vue'),
+        component: page('page', () => import('./views/PageView.vue')),
         props: true,
+      },
+      {
+        // Design-system reference component. Not linked from the site.
+        path: '_design',
+        name: 'design-reference',
+        component: page('design-reference', () => import('@/shared/design/DesignReference.vue')),
       },
       {
         path: ':pathMatch(.*)*',

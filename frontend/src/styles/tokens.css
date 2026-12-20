@@ -1,0 +1,156 @@
+/*
+ * Ruqi design tokens: the single source of truth for every visual value.
+ * Source: brand/Ruqi-Brand-Assets/07_Brand-Guidelines (v1.0, 2026).
+ * Tailwind v4 reads @theme, so every token is also a utility (bg-surface, text-ink, ...).
+ * Tailwind's default palette, fonts, radii and shadows are reset: only these values exist.
+ * Raw hex is allowed in this file only. Contrast ratios are measured (contrast.mjs).
+ */
+
+@font-face {
+  font-family: 'Alexandria';
+  src: url('../assets/fonts/Alexandria-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('../assets/fonts/IBMPlexSansArabic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('../assets/fonts/IBMPlexSansArabic-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('../assets/fonts/IBMPlexSansArabic-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans Arabic';
+  src: url('../assets/fonts/IBMPlexSansArabic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  /* Reset Tailwind defaults: off-brand values must not exist. */
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+
+  /* Brand palette (guide p.05). Usage: navy 45%, ivory 35%, sand 10%, coral as a spark only. */
+  --color-navy: #15203c;
+  --color-navy-2: #1e2b4f; /* raised panel on navy */
+  --color-ivory: #f6f1e7;
+  --color-sand: #e8dcc6;
+  --color-white: #ffffff;
+  --color-spark: #e6543d; /* brand coral: decoration, icons, headings >= 24px on navy. Never small text. */
+  --color-mint: #2fb79a; /* charts and indicators only */
+  --color-violet: #7a5af8; /* hero floating-card icons only (user request) */
+  --color-blue: #2f80ed; /* hero floating-card icons only (user request) */
+
+  /* Semantic roles: light (default) surfaces */
+  --color-bg: #f6f1e7; /* ivory page */
+  --color-surface: #ffffff; /* cards */
+  --color-surface-2: #e8dcc6; /* sand: secondary bands */
+  --color-line: #e2d8c4; /* decorative dividers, card edges */
+  --color-line-strong: #7e8495; /* input borders: 3.32 on ivory, 3.74 on white */
+  --color-ink: #15203c; /* text: 14.12 on ivory, 15.89 on white, 11.72 on sand */
+  --color-ink-muted: #525a70; /* secondary text: 6.11 ivory, 6.87 white, 5.07 sand */
+  --color-accent: #c2402b; /* primary action bg: coral darkened for contrast */
+  --color-accent-hover: #a83524;
+  --color-on-accent: #ffffff; /* 5.17 on accent, 6.56 on hover */
+  --color-accent-text: #b23a27; /* coral small text: 5.29 ivory, 5.95 white. Not on sand (4.39) */
+  --color-focus: #15203c;
+  --color-danger: #b42318; /* 5.84 ivory, 6.57 white */
+  --color-success: #1a7360; /* 5.09 ivory */
+  --color-warning: #9a5b00; /* 4.82 ivory */
+  --color-pattern-fill: #f6f1e7;
+  --color-pattern-line: #3a4560;
+
+  /* Type (guide p.06): Alexandria for headings, IBM Plex Sans Arabic for text */
+  --font-heading: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
+  --text-4xl: 56px;
+  --text-5xl: 72px;
+  --leading-body: 1.8;
+  --leading-heading: 1.3;
+
+  /* Space: 4px base. Allowed steps: 1 2 3 4 6 8 12 16 24 (= 4..96px), 32 (= 128px) */
+  --spacing: 4px;
+
+  /* Widths */
+  --container-narrow: 680px;
+  --container-content: 1200px;
+  --container-wide: 1360px;
+
+  /* Shape: squares are the brand unit, corners stay modest */
+  --radius-sm: 8px; /* buttons, inputs */
+  --radius-md: 16px; /* cards, panels */
+  --radius-full: 9999px; /* avatars only */
+  --shadow-1: 0 1px 2px rgb(21 32 60 / 0.06), 0 8px 24px rgb(21 32 60 / 0.08);
+  --shadow-float: 0 0 10px rgb(0 0 0 / 0.38); /* floating cards over the hero photo (user's portfolio reference) */
+
+  /* Motion */
+  --ease-brand: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  --duration: 150ms;
+}
+
+/* Dark scope: navy sections. Re-maps the semantic roles; utilities keep working. */
+.theme-dark {
+  --color-bg: #15203c;
+  --color-surface: #1e2b4f;
+  --color-surface-2: #1e2b4f;
+  --color-line: #2c3a60;
+  --color-line-strong: #8a94b0; /* 5.26 on navy */
+  --color-ink: #f6f1e7; /* 14.12 on navy, 12.32 on navy-2 */
+  --color-ink-muted: #b9becc; /* 8.55 on navy, 7.47 on navy-2 */
+  --color-accent-text: #f2907f; /* 6.87 on navy */
+  --color-focus: #e6543d; /* 4.27 vs navy */
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}
+
+/*
+ * Signature pattern (guide p.07): a grid of squares, gap = 1/4 of a square.
+ * Filled squares grow denser toward the left (forward in Arabic), outlined squares are
+ * future skills, coral diamonds (sparks) are at most 5% of cells.
+ * The squares are drawn by <BrandPattern>; this class sets its colors and ground.
+ */
+.pattern {
+  background-color: var(--color-navy);
+  --pattern-fill: var(--color-pattern-fill);
+  --pattern-line: var(--color-pattern-line);
+  --pattern-spark: var(--color-spark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

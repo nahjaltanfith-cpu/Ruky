@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    line-height: var(--leading-heading);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Unstyled controls (the admin screens, until they get their own design) stay usable. */
+  :where(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea):not([class]) {
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+  :where(button):not([class]) {
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-sm);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  :where(button):not([class]):hover {
+    background-color: var(--color-surface-2);
+  }
+  :where(button):not([class]):disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /*
+   * The site's hover: a fill revealed from the center outward (clip-path, no scaling).
+   * Put <span class="fill-center absolute inset-0 bg-..."> inside a `.group relative overflow-hidden`
+   * element, and give the content after it `relative` so it paints above the fill.
+   */
+  .fill-center {
+    clip-path: inset(50%);
+    transition: clip-path 300ms var(--ease-brand);
+  }
+  .group:hover .fill-center,
+  .group:focus-visible .fill-center {
+    clip-path: inset(0);
+  }
+
+  /* Outlined display numbers (01, 02 ...): coral stroke, hollow inside. Decorative, large sizes only. */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-spark);
+  }
+}
+
+/* Rich text from the CMS (posts, pages) */
+@layer components {
+  .prose-ruqi {
+    font-size: var(--text-lg);
+    color: var(--color-ink);
+  }
+  .prose-ruqi > * + * {
+    margin-top: calc(var(--spacing) * 6);
+  }
+  .prose-ruqi h2 {
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    margin-top: calc(var(--spacing) * 12);
+  }
+  .prose-ruqi h3 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    margin-top: calc(var(--spacing) * 8);
+  }
+  .prose-ruqi a {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .prose-ruqi ul,
+  .prose-ruqi ol {
+    padding-inline-start: calc(var(--spacing) * 6);
+  }
+  .prose-ruqi ul {
+    list-style: square;
+  }
+  .prose-ruqi ol {
+    list-style: decimal;
+  }
+  .prose-ruqi blockquote {
+    border-inline-start: 4px solid var(--color-spark);
+    padding-inline-start: calc(var(--spacing) * 6);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+  }
+  .prose-ruqi img {
+    border-radius: var(--radius-md);
+  }
+}

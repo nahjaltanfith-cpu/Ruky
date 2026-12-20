@@ -18,9 +18,9 @@ Project references (`references/INDEX.md`) override the generic patterns here wh
 ## Widths
 | Name | Max width | Use |
 |---|---|---|
-| narrow | 680px | long text, forms, articles |
-| container | {{1120px}} | default sections |
-| wide | {{1320px}} | galleries, bento, comparison tables |
+| narrow | 680px (`max-w-narrow`) | long text, forms, articles |
+| content | 1200px (`max-w-content`) | default sections |
+| wide | 1360px (`max-w-wide`) | galleries, bento, comparison tables |
 | full-bleed | 100vw | bands, photos, pattern areas |
 
 ## Techniques for breaking the box
