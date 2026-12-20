@@ -2,17 +2,20 @@ import type { RouteRecordRaw } from 'vue-router'
 import PublicLayout from './layouts/PublicLayout.vue'
 
 /**
- * Pages open to visitors. Every other public page keeps its URL and route name (so links keep working)
- * but shows the "under construction" view between the header and the footer.
- * To open a page, add its route name here.
+ * Pages open to visitors on the live site. Every other public page keeps its URL and route name (so links
+ * keep working) but shows the "under construction" view between the header and the footer.
+ * Locally (`npm run dev`) every page is open, so work on them can go on. To open a page live, add its
+ * route name here.
  */
 const openPages = new Set<string>(['home'])
+const allOpen = import.meta.env.DEV
 
 type Lazy = () => Promise<unknown>
 const underConstruction: Lazy = () => import('./views/UnderConstructionView.vue')
 
 /** The real page when it is open, the "under construction" view otherwise. */
-const page = (name: string, component: Lazy) => (openPages.has(name) ? component : underConstruction)
+const page = (name: string, component: Lazy) =>
+  allOpen || openPages.has(name) ? component : underConstruction
 
 /** Public website routes. Lazy-loaded so the CMS code never ships to visitors. */
 export const publicRoutes: RouteRecordRaw[] = [
