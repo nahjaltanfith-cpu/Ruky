@@ -87,7 +87,7 @@ const activeClass = '!font-bold !text-accent-text'
     </div>
 
     <!-- Mobile menu: full-height navy sheet under the header. Numbered large links (the active one gets a
-         coral square, the brand unit), two secondary links, then the e-mail and a full-width support button. -->
+         coral square, the brand unit), then a full-width support button right under them. -->
     <Transition
       enter-active-class="transition-opacity duration-300 ease-brand"
       leave-active-class="transition-opacity duration-200 ease-brand"
@@ -128,21 +128,8 @@ const activeClass = '!font-bold !text-accent-text'
           </ul>
         </nav>
 
-        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-ink-muted">
-          <RouterLink :to="{ name: 'board' }" class="py-2 hover:text-accent-text">مجلس الإدارة والفريق</RouterLink>
-          <RouterLink :to="{ name: 'contact' }" class="py-2 hover:text-accent-text">تواصل معنا</RouterLink>
-        </div>
-
-        <!-- Bottom: e-mail, then the one primary action -->
-        <div class="mt-auto pt-10">
-          <component
-            :is="mailHref ? 'a' : 'div'"
-            :href="mailHref"
-            class="mb-6 flex items-center justify-center gap-3 text-ink-muted"
-          >
-            <Mail :size="20" :stroke-width="1.5" class="shrink-0" aria-hidden="true" />
-            <span dir="ltr" class="text-sm font-semibold">{{ org.email }}</span>
-          </component>
+        <!-- The one primary action, right under the links -->
+        <div class="mt-8">
           <!-- White button, full width; hover: coral fills from the center outward -->
           <RouterLink
             :to="{ name: 'donate' }"
