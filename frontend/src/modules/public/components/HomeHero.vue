@@ -67,8 +67,9 @@ const floatCards = [
           استشارية مبنية على أطر جدارات معتمدة.
         </p>
         <div class="mt-10 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-          <!-- Hover: both buttons fill from the center outward -->
-          <RouterLink :to="{ name: 'donate' }" :class="[btn, 'donate-btn group relative overflow-hidden bg-accent text-white']">
+          <!-- Hover: both buttons fill from the center outward. Phone: together they fill the row, each in
+               proportion to its own width (grow); md+: natural width. -->
+          <RouterLink :to="{ name: 'donate' }" :class="[btn, 'donate-btn group relative grow overflow-hidden bg-accent text-white md:grow-0']">
             <span
               class="fill-center absolute inset-0 bg-navy"
               aria-hidden="true"
@@ -77,7 +78,7 @@ const floatCards = [
           </RouterLink>
           <RouterLink
             :to="{ name: 'programs' }"
-            :class="[btn, 'group relative overflow-hidden border border-white bg-transparent text-white hover:text-navy focus-visible:text-navy']"
+            :class="[btn, 'group relative grow overflow-hidden border border-white bg-transparent md:grow-0 text-white hover:text-navy focus-visible:text-navy']"
           >
             <span
               class="fill-center absolute inset-0 bg-white"
