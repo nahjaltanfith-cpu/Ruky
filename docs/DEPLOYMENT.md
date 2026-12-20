@@ -1,4 +1,31 @@
-# Deployment checklist
+# Deployment
+
+## Production: Hostinger (automatic)
+
+Every push to `main` runs `.github/workflows/deploy.yml`:
+
+1. **test** — backend tests + Pint, frontend type-check + unit tests.
+2. **deploy** (only if tests pass) — builds `composer install --no-dev`
+   and the Vite bundle, then over SSH:
+   - `backend/` → `~/ruky-app` (outside the web root; `.env` and
+     `storage/` on the server are never overwritten),
+   - `frontend/dist` + `deploy/hostinger/public/{laravel.php,.htaccess}`
+     → `~/domains/rhc.org.sa/public_html`,
+   - `deploy/hostinger/post-deploy.sh`: migrations, role/settings seeders,
+     `optimize`, `public_html/storage` symlink.
+
+Single origin: the SPA and the API share `https://rhc.org.sa`
+(`/api/*`, `/sanctum/*` → `laravel.php`), so no CORS or cross-site cookies.
+
+| Where              | What                                                          |
+|--------------------|---------------------------------------------------------------|
+| GitHub secrets     | `HOSTINGER_SSH_KEY`, `HOSTINGER_KNOWN_HOSTS`, `HOSTINGER_SSH_HOST`, `HOSTINGER_SSH_PORT`, `HOSTINGER_SSH_USER` |
+| Server             | `~/ruky-app/.env` (production secrets, mode 600, never in Git) |
+| Hostinger SSH keys | `github-actions-ruky-deploy` (remove it to stop deploys)       |
+
+Run a deploy by hand: GitHub → Actions → *Test & deploy to Hostinger* → Run workflow.
+
+# Manual deployment checklist (other servers)
 
 ## Backend (`backend/`)
 

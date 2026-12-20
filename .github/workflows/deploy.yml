@@ -1,0 +1,133 @@
+name: Test & deploy to Hostinger
+
+# Every push to main is tested; if the tests pass it is deployed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  DEPLOY_DOMAIN: rhc.org.sa
+  PHP_VERSION: '8.3'
+  NODE_VERSION: '24'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, intl, gd, fileinfo, pdo_sqlite
+          coverage: none
+
+      - name: Backend tests
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+          vendor/bin/pint --test app routes database tests
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Frontend checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run type-check
+          npx vitest run
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, intl, gd, fileinfo
+          coverage: none
+
+      - name: Build backend (production dependencies)
+        working-directory: backend
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          echo "${GITHUB_SHA}" > REVISION
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: ''
+          VITE_APP_NAME: Ruky
+        run: |
+          npm ci
+          npm run build-only
+          cp ../deploy/hostinger/public/laravel.php ../deploy/hostinger/public/.htaccess dist/
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CFG
+          Host hostinger
+            HostName ${{ secrets.HOSTINGER_SSH_HOST }}
+            Port ${{ secrets.HOSTINGER_SSH_PORT }}
+            User ${{ secrets.HOSTINGER_SSH_USER }}
+            IdentityFile ~/.ssh/id_ed25519
+            StrictHostKeyChecking yes
+          CFG
+
+      - name: Prepare server folders
+        run: |
+          ssh hostinger 'mkdir -p ~/ruky-app/storage/app/public/media ~/ruky-app/storage/app/private \
+            ~/ruky-app/storage/framework/cache/data ~/ruky-app/storage/framework/sessions \
+            ~/ruky-app/storage/framework/views ~/ruky-app/storage/logs ~/ruky-app/bootstrap/cache'
+
+      - name: Upload backend (~/ruky-app)
+        run: |
+          rsync -az --delete \
+            --exclude='/.env' --exclude='/storage/' --exclude='/tests/' \
+            --exclude='/node_modules/' --exclude='/bootstrap/cache/*.php' \
+            --exclude='/database/*.sqlite' \
+            backend/ hostinger:ruky-app/
+          rsync -az backend/storage/app/public/.htaccess hostinger:ruky-app/storage/app/public/.htaccess
+
+      - name: Upload frontend (public_html)
+        run: |
+          rsync -az --delete --exclude='/storage' \
+            frontend/dist/ "hostinger:domains/${DEPLOY_DOMAIN}/public_html/"
+
+      - name: Migrate and cache
+        run: ssh hostinger "DEPLOY_DOMAIN=${DEPLOY_DOMAIN} bash -s" < deploy/hostinger/post-deploy.sh
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
