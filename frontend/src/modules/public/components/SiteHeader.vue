@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Mail, X } from 'lucide-vue-next'
+import { ArrowLeft, Mail, X } from 'lucide-vue-next'
 import symbol from '@/assets/brand/symbol-reversed.svg'
-import UiButton from '@/shared/components/ui/UiButton.vue'
 import { nav, org } from '../content/site'
 
 /**
@@ -87,32 +86,73 @@ const activeClass = '!font-bold !text-accent-text'
       </div>
     </div>
 
-    <!-- Mobile sheet -->
-    <div
-      v-if="open"
-      id="mobile-menu"
-      class="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-line bg-bg px-6 pb-12 xl:hidden"
+    <!-- Mobile menu: full-height navy sheet under the header. Numbered large links (the active one gets a
+         coral square, the brand unit), two secondary links, then the e-mail and a full-width support button. -->
+    <Transition
+      enter-active-class="transition-opacity duration-300 ease-brand"
+      leave-active-class="transition-opacity duration-200 ease-brand"
+      enter-from-class="opacity-0"
+      leave-to-class="opacity-0"
     >
-      <nav aria-label="القائمة الرئيسية">
-        <ul class="divide-y divide-line">
-          <li v-for="item in nav" :key="item.label">
-            <RouterLink
-              :to="item.to"
-              class="block py-4 font-heading text-xl font-bold hover:text-accent-text"
-              :active-class="item.to.name === 'home' ? '' : 'text-accent-text'"
-              exact-active-class="text-accent-text"
-              >{{ item.label }}</RouterLink
-            >
-          </li>
-          <li>
-            <RouterLink :to="{ name: 'board' }" class="block py-4 text-lg">مجلس الإدارة والفريق</RouterLink>
-          </li>
-          <li>
-            <RouterLink :to="{ name: 'contact' }" class="block py-4 text-lg">تواصل معنا</RouterLink>
-          </li>
-        </ul>
-      </nav>
-      <UiButton :to="{ name: 'donate' }" size="lg" class="mt-8 w-full">ادعم رُقي</UiButton>
-    </div>
+      <div
+        v-if="open"
+        id="mobile-menu"
+        class="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col overflow-y-auto border-t border-line bg-bg px-6 pt-4 pb-8 xl:hidden"
+      >
+        <nav aria-label="القائمة الرئيسية">
+          <ul>
+            <li v-for="(item, i) in nav" :key="item.label" class="border-b border-line">
+              <RouterLink
+                :to="item.to"
+                class="group flex items-center gap-4 py-4"
+                :active-class="item.to.name === 'home' ? '' : 'is-active'"
+                exact-active-class="is-active"
+              >
+                <span class="w-6 font-heading text-sm text-ink-muted">{{ String(i + 1).padStart(2, '0') }}</span>
+                <span
+                  class="size-2 shrink-0 bg-spark opacity-0 transition-opacity duration-(--duration) group-[.is-active]:opacity-100"
+                  aria-hidden="true"
+                />
+                <span
+                  class="grow font-heading text-xl font-bold transition-colors duration-(--duration) group-hover:text-accent-text group-[.is-active]:text-accent-text"
+                  >{{ item.label }}</span
+                >
+                <ArrowLeft
+                  :size="20"
+                  :stroke-width="1.5"
+                  class="shrink-0 text-ink-muted transition-colors duration-(--duration) group-hover:text-accent-text"
+                  aria-hidden="true"
+                />
+              </RouterLink>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-ink-muted">
+          <RouterLink :to="{ name: 'board' }" class="py-2 hover:text-accent-text">مجلس الإدارة والفريق</RouterLink>
+          <RouterLink :to="{ name: 'contact' }" class="py-2 hover:text-accent-text">تواصل معنا</RouterLink>
+        </div>
+
+        <!-- Bottom: e-mail, then the one primary action -->
+        <div class="mt-auto pt-10">
+          <component
+            :is="mailHref ? 'a' : 'div'"
+            :href="mailHref"
+            class="mb-6 flex items-center justify-center gap-3 text-ink-muted"
+          >
+            <Mail :size="20" :stroke-width="1.5" class="shrink-0" aria-hidden="true" />
+            <span dir="ltr" class="text-sm font-semibold">{{ org.email }}</span>
+          </component>
+          <!-- White button, full width; hover: coral fills from the center outward -->
+          <RouterLink
+            :to="{ name: 'donate' }"
+            class="group relative flex h-14 w-full items-center justify-center overflow-hidden bg-white font-bold text-navy transition-colors duration-300 ease-brand hover:text-white focus-visible:text-white active:translate-y-px"
+          >
+            <span class="fill-center absolute inset-0 bg-accent" aria-hidden="true" />
+            <span class="relative">ادعم رُقي</span>
+          </RouterLink>
+        </div>
+      </div>
+    </Transition>
   </header>
 </template>
