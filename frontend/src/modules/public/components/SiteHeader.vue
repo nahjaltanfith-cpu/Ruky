@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Mail, Menu, X } from 'lucide-vue-next'
+import { Mail, X } from 'lucide-vue-next'
 import symbol from '@/assets/brand/symbol-reversed.svg'
 import UiButton from '@/shared/components/ui/UiButton.vue'
 import { nav, org } from '../content/site'
@@ -24,8 +24,6 @@ const mailHref = computed(() => (org.email.startsWith('[') ? undefined : `mailto
 const linkClass =
   'py-2 font-medium text-ink hover:text-accent-text'
 const activeClass = '!font-bold !text-accent-text'
-const circleClass =
-  'inline-flex size-10 shrink-0 items-center justify-center border border-line bg-surface text-ink'
 </script>
 
 <template>
@@ -72,13 +70,18 @@ const circleClass =
 
         <button
           type="button"
-          :class="[circleClass, 'transition-colors duration-(--duration) hover:border-ink-muted active:translate-y-px xl:hidden']"
+          class="inline-flex size-10 shrink-0 items-center justify-center text-ink transition-colors duration-(--duration) hover:text-accent-text active:translate-y-px xl:hidden"
           :aria-expanded="open"
           aria-controls="mobile-menu"
           @click="open = !open"
         >
           <X v-if="open" :size="20" :stroke-width="1.5" />
-          <Menu v-else :size="20" :stroke-width="1.5" />
+          <!-- Menu icon: three bars, long / short / long, no border -->
+          <span v-else class="flex w-6 flex-col items-start gap-1.5" aria-hidden="true">
+            <span class="h-0.5 w-6 bg-current" />
+            <span class="h-0.5 w-4 bg-current" />
+            <span class="h-0.5 w-6 bg-current" />
+          </span>
           <span class="sr-only">{{ open ? 'إغلاق القائمة' : 'فتح القائمة' }}</span>
         </button>
       </div>

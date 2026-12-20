@@ -15,7 +15,14 @@ const btn =
   'inline-flex h-12 items-center justify-center px-8 text-sm font-medium whitespace-nowrap transition-colors duration-(--duration) ease-brand active:translate-y-px'
 
 const programIcons = [Briefcase, GraduationCap, UsersRound]
-const chips = programs.slice(0, 3).map((p, i) => ({ ...p, icon: programIcons[i] }))
+/** Mobile order of the chips: shortest title first, longest last (md+ keeps the content order). */
+const mobileOrder = ['order-1', 'order-2', 'order-3']
+const byLength = programs.slice(0, 3).map((p) => p.title.length).sort((a, b) => a - b)
+const chips = programs.slice(0, 3).map((p, i) => ({
+  ...p,
+  icon: programIcons[i],
+  order: `${mobileOrder[byLength.indexOf(p.title.length)]} md:order-none`,
+}))
 
 /** Concentric ring sizes behind the hero photo (mobile → desktop). */
 const rings = ['size-48 md:size-64', 'size-64 md:size-88', 'size-80 md:size-112']
@@ -76,7 +83,7 @@ const floatCards = [
         <p class="mt-14 font-heading text-lg font-bold">برامجنا</p>
         <!-- md+: the three chips stay on one row and may run over into the visual column -->
         <ul class="relative z-10 mt-4 flex flex-wrap gap-3 md:w-max md:flex-nowrap">
-          <li v-for="c in chips" :key="c.slug">
+          <li v-for="c in chips" :key="c.slug" :class="c.order">
             <RouterLink
               :to="{ name: 'programs', hash: `#${c.slug}` }"
               class="group relative flex items-center gap-3 overflow-hidden whitespace-nowrap bg-white px-4 py-3 text-sm font-medium text-navy transition-colors duration-300 ease-brand hover:text-white focus-visible:text-white active:translate-y-px"
@@ -97,7 +104,8 @@ const floatCards = [
       </div>
 
       <!-- Visual -->
-      <div class="relative min-w-0 rounded-md bg-spark p-8 md:col-span-5 md:col-start-8 md:self-end md:bg-transparent md:p-0">
+      <!-- Hidden on mobile (user request): the copy carries the hero there. -->
+      <div class="relative hidden min-w-0 rounded-md bg-spark p-8 md:block md:col-span-5 md:col-start-8 md:self-end md:bg-transparent md:p-0">
         <!-- Concentric ivory rings behind the photo (reference: GymUp hero): one shared center, growing diameter.
              Centered with left/translate, not inset+m-auto: auto margins stop centering once a ring is wider than this box. -->
         <span

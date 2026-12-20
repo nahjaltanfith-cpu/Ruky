@@ -73,8 +73,10 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
   <!-- 2. About (reference: "Personalized, Exceptional Care"): photo at the start (right), copy at the end (left).
        Two-tone title + lead, then vision and mission stacked (title, full text), then one button. -->
   <section class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:items-center md:py-24">
-    <div class="md:col-span-6 md:col-start-7 md:row-start-1">
+    <!-- Mobile: centered copy; md+: start-aligned beside the photo -->
+    <div class="text-center md:col-span-6 md:col-start-7 md:row-start-1 md:text-start">
       <SectionHeading
+        class="max-md:justify-center"
         title="من نحن"
         lead="جمعية رُقي لتمكين رأس المال البشري: نؤهّل الكفاءات الوطنية الشابة وممارسي الموارد البشرية بمهارات سوق العمل، مهارةً بعد مهارة."
       />
