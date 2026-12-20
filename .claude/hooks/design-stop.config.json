@@ -1,0 +1,6 @@
+{
+  "uiPaths": ["frontend/src", "frontend/index.html"],
+  "commands": ["npm --prefix frontend run type-check"],
+  "maxBlocks": 3,
+  "commandTimeoutSeconds": 180
+}

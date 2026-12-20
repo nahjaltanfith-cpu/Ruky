@@ -5,6 +5,9 @@ DirectoryIndex index.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # SSL certificate validation must reach /.well-known over plain HTTP.
+    RewriteRule ^\.well-known/ - [L]
+
     # HTTPS only, and the bare domain only (cookies are host-only).
     RewriteCond %{HTTPS} !=on
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
