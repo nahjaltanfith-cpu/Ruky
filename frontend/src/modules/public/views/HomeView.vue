@@ -2,6 +2,7 @@
 import { ArrowLeft, BadgeCheck, BookOpen, Briefcase, CircleCheckBig, GraduationCap, Lightbulb } from 'lucide-vue-next'
 import type { RouteLocationRaw } from 'vue-router'
 import TempImage from '@/shared/components/ui/TempImage.vue'
+import goalPhoto from '@/assets/goal/goal.webp'
 import SectionHeading from '../components/SectionHeading.vue'
 import DonateBand from '../components/DonateBand.vue'
 import HomeHero from '../components/HomeHero.vue'
@@ -130,13 +131,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
     <SectionHeading title="أهدافنا الاستراتيجية" center />
 
     <div class="relative mt-12">
-      <TempImage
-        label="بيئة عمل وتدريب"
-        :index="2"
-        bare
-        class="absolute inset-y-0 start-0 hidden w-1/2 lg:block"
+      <!-- Goals photo (supplied by the user): behind the start column on lg+, a banner above the tiles below -->
+      <img
+        :src="goalPhoto"
+        alt=""
+        class="absolute inset-y-0 start-0 hidden h-full w-1/2 object-cover lg:block"
       />
-      <TempImage label="بيئة عمل وتدريب" :index="2" ratio="aspect-video" class="mb-2 lg:hidden" />
+      <img :src="goalPhoto" alt="فريق عمل حول طاولة" class="mb-2 aspect-video w-full object-cover lg:hidden" />
 
       <ul class="relative grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <template v-for="(goal, i) in goalTiles" :key="goal.title">
