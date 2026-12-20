@@ -108,7 +108,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
       <SectionHeading title="قيمنا المؤسسية" center />
 
       <ol class="mt-12 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5 md:mt-16">
-        <li v-for="(value, i) in values" :key="value.title" class="border-s border-line ps-6 pe-4">
+        <!-- Phone: centered, a top rule between items; sm+: start-aligned columns split by side rules -->
+        <li
+          v-for="(value, i) in values"
+          :key="value.title"
+          class="border-t border-line pt-8 text-center sm:border-t-0 sm:border-s sm:ps-6 sm:pe-4 sm:pt-0 sm:text-start"
+        >
           <span class="text-outline block font-heading text-5xl leading-none font-extrabold" aria-hidden="true">
             {{ num(i) }}
           </span>

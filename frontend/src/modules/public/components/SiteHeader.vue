@@ -76,8 +76,8 @@ const activeClass = '!font-bold !text-accent-text'
           @click="open = !open"
         >
           <X v-if="open" :size="20" :stroke-width="1.5" />
-          <!-- Menu icon: three bars, long / short / long, no border -->
-          <span v-else class="flex w-6 flex-col items-start gap-1.5" aria-hidden="true">
+          <!-- Menu icon: three bars, long / short / long, no border; the short one is cut on the right -->
+          <span v-else class="flex w-6 flex-col items-end gap-1.5" aria-hidden="true">
             <span class="h-0.5 w-6 bg-current" />
             <span class="h-0.5 w-4 bg-current" />
             <span class="h-0.5 w-6 bg-current" />
