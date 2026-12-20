@@ -1,0 +1,77 @@
+/*
+ * Design tokens: the single source of truth for every visual value.
+ * TEMPLATE: values below are neutral defaults. /design-system-setup replaces them
+ * with the brand's values, moves this file into the app's styles folder, and imports it.
+ * Raw hex and gradients are allowed in this file only.
+ */
+
+:root {
+  /* Color */
+  --bg: #ffffff;            /* {{BG}} */
+  --surface: #f6f5f2;       /* {{SURFACE}} */
+  --surface-2: #eceae4;     /* {{SURFACE_2}} */
+  --border: #d9d6ce;        /* {{BORDER}} decorative dividers, card edges */
+  --border-strong: #858a94; /* {{BORDER_STRONG}} input/control borders, >= 3:1 vs bg */
+  --text: #16181d;          /* {{TEXT}} */
+  --text-muted: #5b6170;    /* {{TEXT_MUTED}} */
+  --accent: #1f4e79;        /* {{ACCENT}} */
+  --accent-hover: #173b5c;  /* {{ACCENT_HOVER}} */
+  --on-accent: #ffffff;     /* {{ON_ACCENT}} */
+  --focus: #1f4e79;         /* {{FOCUS}} */
+  --danger: #b42318;        /* {{DANGER}} */
+  --success: #1e7a46;       /* {{SUCCESS}} */
+  --warning: #9a5b00;       /* {{WARNING}} */
+
+  /* Type */
+  --font-heading: system-ui, sans-serif;  /* {{HEADING_FONT}} */
+  --font-body: system-ui, sans-serif;     /* {{BODY_FONT}} */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 48px;
+  --leading-body: 1.7;
+  --leading-heading: 1.25;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
+
+  /* Motion */
+  --duration: 150ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Signature pattern: {{PATTERN_DESCRIPTION}} */
+.pattern {
+  background-color: var(--surface-2);
+  background-image:
+    repeating-linear-gradient(0deg, var(--border) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 24px);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

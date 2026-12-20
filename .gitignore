@@ -2,9 +2,8 @@
 /brand/
 /frontend-design-kit/
 
-# Design-kit install (local only)
-/.claude/
-/CLAUDE.md
+# Claude Code personal settings (per machine)
+/.claude/settings.local.json
 
 # Never commit credentials
 *.txt
