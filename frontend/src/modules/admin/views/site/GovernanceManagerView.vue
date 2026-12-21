@@ -25,9 +25,8 @@ import { serverErrors, validateFields, type Errors } from '../../content/validat
 import { useConfirm } from '../../composables/useConfirm'
 import { useToast } from '../../composables/useToast'
 import { useUploads } from '../../composables/useUploads'
-import { mediaApi } from '../../api'
-import { baseName, checkFile, formatSize, PDF_ACCEPT, shortId, sitePath } from '../../lib/media'
-import { renderPdfPages } from '../../lib/pdfPages'
+import { baseName, formatSize, PDF_ACCEPT, shortId } from '../../lib/media'
+import { uploadPdf as uploadPdfTask } from '../../lib/uploadTasks'
 import { useCmsSections } from '../../stores/sections'
 import { clone } from '../../lib/clone'
 
@@ -139,34 +138,10 @@ const queues = new Map<string, ReturnType<typeof useUploads>>()
 const queue = (folderId: string) => queues.get(folderId) ?? (queues.set(folderId, useUploads()), queues.get(folderId)!)
 const busy = computed(() => [...queues.values()].some((q) => q.busy.value))
 
-/** Upload one PDF: the file, then its pages as images. Returns the new file entry. */
-function uploadPdf(folder: GovFolder, file: File): Promise<GovFile | null> {
-  return queue(folder.id).start(file, 'pdf', async (item) => {
-    const problem = checkFile(file, 'pdf')
-    if (problem) throw new Error(problem)
-    const signal = item.controller.signal
-    item.stage = 'يرفع الملف…'
-    const media = await mediaApi.uploadWithProgress(file, { signal, onProgress: (f) => (item.progress = f * 0.3) })
-    item.stage = 'يحوّل الصفحات إلى صور…'
-    const pages = await renderPdfPages(
-      file,
-      (done, total) => {
-        item.stage = `يحوّل الصفحات إلى صور (${done} من ${total})…`
-        item.progress = 0.3 + (0.2 * done) / total
-      },
-      signal,
-    )
-    const paths: string[] = []
-    for (const [i, page] of pages.entries()) {
-      item.stage = `يرفع صور الصفحات (${i + 1} من ${pages.length})…`
-      const m = await mediaApi.uploadWithProgress(page, {
-        signal,
-        onProgress: (f) => (item.progress = 0.5 + (0.5 * (i + f)) / pages.length),
-      })
-      paths.push(sitePath(m.url))
-    }
-    return { id: shortId('file'), title: baseName(file.name), href: sitePath(media.url), pages: paths, size: file.size }
-  })
+/** Upload one PDF (the file, then its pages as images). Returns the new file entry. */
+async function uploadPdf(folder: GovFolder, file: File): Promise<GovFile | null> {
+  const doc = await uploadPdfTask(queue(folder.id), file)
+  return doc && { id: shortId('file'), title: baseName(file.name), ...doc }
 }
 
 async function addFiles(folder: GovFolder, files: File[]) {

@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Flag, Quote, Telescope } from 'lucide-vue-next'
-import TempImage from '@/shared/components/ui/TempImage.vue'
 import PageHero from '../components/PageHero.vue'
 import SectionHeading from '../components/SectionHeading.vue'
 import DonateBand from '../components/DonateBand.vue'
 import SiteImage from '../components/SiteImage.vue'
-import { board, chairmanMessage } from '../content/site'
 import { num } from '../content/sections'
 import { valueColumns } from '../content/layout'
 import { ed } from '../editing/bridge'
@@ -25,7 +23,7 @@ const pillars = computed(() => [
   { title: 'رسالتنا', text: s.value.identity.mission_short, field: 'mission_short', icon: null, iconColor: '' },
   { title: 'هدفنا', text: s.value.identity.aim, field: 'aim', icon: Flag, iconColor: 'text-violet' },
 ])
-const chairman = board[0]!
+const chairman = computed(() => s.value.board.members[0])
 </script>
 
 <template>
@@ -121,13 +119,23 @@ const chairman = board[0]!
   <section class="border-t border-line bg-surface">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:items-center md:py-24">
       <!-- Generic space, no person (user request) -->
-      <TempImage label="مكتب الجمعية" ratio="aspect-3/4" kind="place" :index="1" class="md:col-span-4" />
+      <SiteImage
+        :src="s.board.chairman_image"
+        label="مكتب الجمعية"
+        ratio="aspect-3/4"
+        kind="place"
+        :index="1"
+        class="md:col-span-4"
+        v-bind="ed('board', 'chairman_image')"
+      />
       <div class="md:col-span-7 md:col-start-6">
         <Quote :size="32" :stroke-width="1.5" class="text-spark" aria-hidden="true" />
         <h2 class="mt-4 text-2xl font-bold">كلمة رئيس مجلس الإدارة</h2>
-        <p class="mt-6 font-heading text-xl leading-normal">{{ chairmanMessage }}</p>
-        <p class="mt-8 font-bold">{{ chairman.name }}</p>
-        <p class="text-ink-muted">{{ chairman.role }}</p>
+        <p class="mt-6 font-heading text-xl leading-normal whitespace-pre-line" v-bind="ed('board', 'chairman_message')">{{ s.board.chairman_message }}</p>
+        <template v-if="chairman">
+          <p class="mt-8 font-bold">{{ chairman.name }}</p>
+          <p class="text-ink-muted">{{ chairman.role }}</p>
+        </template>
         <!-- Same square button as the home page: navy, coral fills from the center on hover -->
         <RouterLink
           :to="{ name: 'board' }"

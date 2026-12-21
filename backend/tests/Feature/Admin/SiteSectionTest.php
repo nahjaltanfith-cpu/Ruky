@@ -107,6 +107,35 @@ final class SiteSectionTest extends AdminTestCase
         }
     }
 
+    public function test_the_bylaws_document_must_be_a_site_pdf_with_pages(): void
+    {
+        $this->actingAsRole(Role::Editor);
+
+        $bylaws = $this->defaults()['bylaws'];
+        foreach (['https://evil.example/x.pdf', '/storage/media/2026/12/0d6c3a2e-1f7b-4c1e-9d0a-2b3c4d5e6f70.webp'] as $bad) {
+            $bylaws['document']['href'] = $bad;
+            $this->putJson('/api/v1/admin/sections/bylaws', $bylaws)->assertUnprocessable()->assertJsonValidationErrors('document.href');
+        }
+
+        $bylaws = $this->defaults()['bylaws'];
+        $bylaws['document']['pages'] = [];
+        $this->putJson('/api/v1/admin/sections/bylaws', $bylaws)->assertUnprocessable()->assertJsonValidationErrors('document.pages');
+    }
+
+    public function test_the_board_keeps_at_least_one_member_and_no_extra_fields(): void
+    {
+        $this->actingAsRole(Role::Editor);
+
+        $board = $this->defaults()['board'];
+        $this->putJson('/api/v1/admin/sections/board', [...$board, 'members' => []])
+            ->assertUnprocessable()->assertJsonValidationErrors('members');
+
+        // Only name and role are stored for a member (never an ID number).
+        $board['members'][0]['national_id'] = '1000000000';
+        $this->putJson('/api/v1/admin/sections/board', $board)->assertOk();
+        $this->assertArrayNotHasKey('national_id', SiteSection::query()->where('key', 'board')->value('data')['members'][0]);
+    }
+
     public function test_unknown_section_is_not_found(): void
     {
         $this->actingAsRole(Role::Admin);

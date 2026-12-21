@@ -7,6 +7,8 @@ import PageHero from '../components/PageHero.vue'
 import { useContactForm } from '../composables/useContactForm'
 import { requestTypes } from '../content/site'
 import { useOrgContact } from '../composables/useOrgContact'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
 
 /**
  * Contact (reference 19-contact-73). Partnership, membership, volunteering and consultations come
@@ -16,6 +18,8 @@ import { useOrgContact } from '../composables/useOrgContact'
 const route = useRoute()
 const { form, submit, sent, loading, error } = useContactForm()
 const { email, phone, address } = useOrgContact()
+const store = useSiteSections()
+const c = computed(() => store.sections.contact)
 
 type RequestType = (typeof requestTypes)[number]['value']
 const isType = (v: unknown): v is RequestType => requestTypes.some((t) => t.value === v)
@@ -41,10 +45,7 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
 </script>
 
 <template>
-  <PageHero
-    title="تواصل معنا"
-    lead="للاستفسارات، وطلبات الشراكة والعضوية والتطوع والاستشارات. اختر نوع الطلب ليصل إلى الفريق المختص."
-  />
+  <PageHero :title="c.page_title" :lead="c.page_lead ?? undefined" v-bind="ed('contact', 'page_title')" />
 
   <section class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
     <form class="md:col-span-7" novalidate @submit.prevent="send">
@@ -144,8 +145,8 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
             {{ address }}
           </li>
         </ul>
-        <p class="mt-8 border-t border-line pt-6 text-sm text-ink-muted">
-          نرد على الرسائل خلال أيام العمل، من الأحد إلى الخميس.
+        <p v-if="c.reply_note" class="mt-8 border-t border-line pt-6 text-sm text-ink-muted" v-bind="ed('contact', 'reply_note')">
+          {{ c.reply_note }}
         </p>
       </div>
     </aside>

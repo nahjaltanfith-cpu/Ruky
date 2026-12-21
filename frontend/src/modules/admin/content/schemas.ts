@@ -38,6 +38,8 @@ export type Field =
   | (Base & { type: 'textarea'; max: number; optional?: boolean; rows?: number })
   | (Base & { type: 'image'; fallback?: ImageFallback })
   | (Base & { type: 'gallery'; max: number; fallback?: ImageFallback })
+  /** A PDF shown page by page on the site (the bylaws). */
+  | (Base & { type: 'document' })
   /** `imageKey`: where an uploaded icon picture goes; without it, only the icon set is offered. */
   | (Base & { type: 'icon'; imageKey?: string })
   | (Base & { type: 'link' })
@@ -66,6 +68,40 @@ const pageLead: Field = {
   rows: 2,
 }
 
+/** A list of short titled cards: volunteer areas, support ways, partnership steps. */
+const cards = (key: string, label: string, singular: string, min: number, max: number, hint?: string): Field => ({
+  type: 'items',
+  key,
+  label,
+  hint,
+  singular,
+  min,
+  max,
+  titleKey: 'title',
+  fields: [
+    { type: 'text', key: 'title', label: 'العنوان', max: 80 },
+    { type: 'textarea', key: 'text', label: 'الشرح', hint: 'جملة أو جملتان.', max: 400, rows: 2 },
+  ],
+  blank: () => ({ title: '', text: '' }),
+})
+const faqTitle: Field = { type: 'text', key: 'faq_title', label: 'عنوان الأسئلة', max: 80 }
+const faq: Field = {
+  type: 'items',
+  key: 'faq',
+  label: 'الأسئلة الشائعة',
+  hint: 'يُفتح سؤال واحد في كل مرة. لا يظهر القسم إذا حذفت كل الأسئلة.',
+  singular: 'سؤال',
+  max: 12,
+  titleKey: 'q',
+  fields: [
+    { type: 'text', key: 'q', label: 'السؤال', max: 200 },
+    { type: 'textarea', key: 'a', label: 'الإجابة', max: 1000, rows: 3 },
+  ],
+  blank: () => ({ q: '', a: '' }),
+}
+const bandText: Field = { type: 'text', key: 'band_text', label: 'السطر الصغير', max: 120, optional: true }
+const bandTitle: Field = { type: 'text', key: 'band_title', label: 'العنوان الكبير', max: 120 }
+
 export const sectionFields: Record<SectionKey, Field[]> = {
   identity: [
     { type: 'textarea', key: 'vision', label: 'رؤيتنا', hint: 'تظهر في الرئيسية وفي صفحة «من نحن».', max: 1000, rows: 3 },
@@ -79,6 +115,7 @@ export const sectionFields: Record<SectionKey, Field[]> = {
       rows: 4,
     },
     { type: 'textarea', key: 'aim', label: 'هدفنا', hint: 'البطاقة الثالثة في صفحة «من نحن».', max: 600, rows: 3 },
+    { type: 'text', key: 'tagline', label: 'سطر التعريف', hint: 'تحت الشعار في أسفل كل صفحات الموقع.', max: 200 },
   ],
   about: [
     {
@@ -276,6 +313,11 @@ export const sectionFields: Record<SectionKey, Field[]> = {
         cta_label: 'سجّل اهتمامك',
       }),
     },
+    { type: 'text', key: 'partner_title', label: 'العنوان', max: 80 },
+    { type: 'textarea', key: 'partner_lead', label: 'السطر تحت العنوان', max: 400, optional: true, rows: 2 },
+    cards('partner_steps', 'خطوات الشراكة', 'خطوة', 1, 6, 'تُرقَّم تلقائيًا (01، 02 …).'),
+    bandText,
+    bandTitle,
   ],
   services: [
     pageTitle,
@@ -307,6 +349,111 @@ export const sectionFields: Record<SectionKey, Field[]> = {
     },
   ],
   governance: [pageTitle, pageLead],
+  board: [
+    pageTitle,
+    pageLead,
+    { type: 'text', key: 'term_label', label: 'السطر فوق «مجلس الإدارة»', hint: 'مثل: الدورة الأولى.', max: 60, optional: true },
+    {
+      type: 'items',
+      key: 'members',
+      label: 'أعضاء المجلس',
+      hint: 'الأول يظهر رئيسًا في أعلى الهرم، والباقون تحته. الاسم والصفة فقط: لا أرقام هوية ولا صور.',
+      singular: 'عضو',
+      min: 1,
+      max: 15,
+      titleKey: 'name',
+      fields: [
+        { type: 'text', key: 'name', label: 'الاسم', max: 120 },
+        { type: 'text', key: 'role', label: 'الصفة', hint: 'مثل: نائب رئيس مجلس الإدارة', max: 80 },
+      ],
+      blank: () => ({ name: '', role: 'عضو مجلس الإدارة' }),
+    },
+    {
+      type: 'textarea',
+      key: 'chairman_message',
+      label: 'كلمة رئيس مجلس الإدارة',
+      hint: 'في صفحة «من نحن»، ويظهر تحتها اسم أول عضو في المجلس وصفته.',
+      max: 1500,
+      rows: 6,
+    },
+    {
+      type: 'image',
+      key: 'chairman_image',
+      label: 'الصورة بجانب الكلمة',
+      hint: 'صورة مكان (مكتب أو قاعة) بدون أشخاص.',
+      // AboutView: <SiteImage label="مكتب الجمعية" kind="place" :index="1">
+      fallback: { kind: 'temp', photos: fixed(tempPhotoUrl('مكتب الجمعية', 'place', 1)) },
+    },
+  ],
+  bylaws: [
+    pageTitle,
+    pageLead,
+    { type: 'text', key: 'title', label: 'اسم الوثيقة', hint: 'يظهر فوق الوصف وفي نافذة القراءة.', max: 80 },
+    { type: 'textarea', key: 'text', label: 'وصف الوثيقة', max: 400, optional: true, rows: 2 },
+    {
+      type: 'document',
+      key: 'document',
+      label: 'ملف اللائحة (PDF)',
+      hint: 'يُعرض صفحةً صفحة بجانب الوصف، ويحمّله الزائر. لا ترفع ملفًا فيه أرقام هوية.',
+    },
+    {
+      type: 'items',
+      key: 'facts',
+      label: 'بيانات الوثيقة',
+      hint: 'سطور قصيرة في مربعين: تاريخ الإصدار، عدد الصفحات… حدّث «عدد الصفحات» إذا استبدلت الملف.',
+      singular: 'بيان',
+      max: 8,
+      titleKey: 'label',
+      fields: [
+        { type: 'text', key: 'label', label: 'البيان', max: 60 },
+        { type: 'text', key: 'value', label: 'القيمة', max: 120 },
+      ],
+      blank: () => ({ label: '', value: '' }),
+    },
+    {
+      type: 'strings',
+      key: 'parts',
+      label: 'أبواب اللائحة',
+      hint: 'تُرقَّم تلقائيًا تحت البيانات.',
+      max: 12,
+      itemMax: 160,
+      addLabel: 'أضف بابًا',
+      itemLabel: 'الباب',
+    },
+    faqTitle,
+    faq,
+  ],
+  volunteer: [
+    pageTitle,
+    pageLead,
+    { type: 'text', key: 'areas_title', label: 'عنوان القائمة', max: 80 },
+    cards('areas', 'مجالات التطوع', 'مجال', 1, 8, 'تُرقَّم تلقائيًا (01، 02 …).'),
+    {
+      type: 'image',
+      key: 'image',
+      label: 'الصورة بجانب القائمة',
+      hint: 'صورة طولية. بدون صور نساء (قاعدة الموقع).',
+      // VolunteerView: <SiteImage label="متطوع يرشد متدربين">
+      fallback: { kind: 'temp', photos: fixed(tempPhotoUrl('متطوع يرشد متدربين')) },
+    },
+    faqTitle,
+    faq,
+  ],
+  donate: [
+    pageTitle,
+    pageLead,
+    { type: 'text', key: 'ways_title', label: 'العنوان', max: 80 },
+    cards('ways', 'طرق الدعم', 'طريقة', 1, 6, 'كل طريقة بطاقة يختارها الزائر، وتظهر أيضًا في قائمة النموذج.'),
+    { type: 'text', key: 'form_title', label: 'عنوان النموذج', max: 80 },
+    { type: 'textarea', key: 'form_lead', label: 'الشرح بجانب النموذج', max: 400, optional: true, rows: 2 },
+    bandText,
+    bandTitle,
+  ],
+  contact: [
+    pageTitle,
+    pageLead,
+    { type: 'text', key: 'reply_note', label: 'ملاحظة مواعيد الرد', hint: 'أسفل بطاقة بيانات التواصل.', max: 200, optional: true },
+  ],
 }
 
 export interface Block {
@@ -345,6 +492,14 @@ export const sitePages: SitePage[] = [
       { id: 'goals', section: 'goals', label: 'أهدافنا الاستراتيجية', note: 'خمسة أهداف فوق صورة.', fields: ['items', 'image'] },
       { id: 'paths', section: 'paths', label: 'مسارك معنا', note: 'بطاقتا «للأفراد» و«للجهات».', fields: ['items'] },
       { id: 'programs', section: 'programs', label: 'برامجنا التدريبية', note: 'نفس برامج صفحة البرامج.', fields: ['items'] },
+      {
+        id: 'band',
+        section: 'donate',
+        label: 'شريط «ادعم رُقي»',
+        note: 'الشريط الكحلي في آخر الصفحة، ويظهر أيضًا في «من نحن» و«ملفات الحوكمة».',
+        fields: ['band_text', 'band_title'],
+      },
+      { id: 'footer', section: 'identity', label: 'أسفل الموقع', note: 'سطر التعريف تحت الشعار، في كل الصفحات.', fields: ['tagline'] },
     ],
   },
   {
@@ -365,6 +520,23 @@ export const sitePages: SitePage[] = [
       { id: 'highlights', section: 'about', label: 'أرقام وإنجازات', note: 'مخفي حتى تضيف رقمًا.', fields: ['highlights'] },
       { id: 'values-lead', section: 'about', label: 'السطر تحت «قيمنا المؤسسية»', fields: ['values_lead'] },
       { id: 'values', section: 'values', label: 'قيمنا المؤسسية', note: 'نفس القيم في الرئيسية.', fields: ['items'] },
+      {
+        id: 'chairman',
+        section: 'board',
+        label: 'كلمة رئيس مجلس الإدارة',
+        note: 'الاسم والصفة من أول عضو في صفحة المجلس.',
+        fields: ['chairman_message', 'chairman_image'],
+      },
+    ],
+  },
+  {
+    key: 'board',
+    label: 'مجلس الإدارة والفريق',
+    description: 'أعضاء المجلس بأسمائهم وصفاتهم.',
+    path: '/board',
+    blocks: [
+      { id: 'head', section: 'board', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
+      { id: 'members', section: 'board', label: 'أعضاء المجلس', note: 'هرم: الرئيس أعلاه والباقون تحته.', fields: ['term_label', 'members'] },
     ],
   },
   {
@@ -375,6 +547,14 @@ export const sitePages: SitePage[] = [
     blocks: [
       { id: 'head', section: 'programs', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
       { id: 'programs', section: 'programs', label: 'البرامج', note: 'تظهر أيضًا في الرئيسية.', fields: ['items'] },
+      {
+        id: 'partner',
+        section: 'programs',
+        label: 'صمّم برنامجًا مع رُقي',
+        note: 'العنوان والخطوات المرقّمة.',
+        fields: ['partner_title', 'partner_lead', 'partner_steps'],
+      },
+      { id: 'band', section: 'programs', label: 'الشريط الختامي', note: 'الشريط الكحلي في آخر الصفحة.', fields: ['band_text', 'band_title'] },
     ],
   },
   {
@@ -385,6 +565,18 @@ export const sitePages: SitePage[] = [
     blocks: [
       { id: 'head', section: 'services', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
       { id: 'services', section: 'services', label: 'الخدمات', note: 'بطاقة لكل خدمة.', fields: ['items'] },
+    ],
+  },
+  {
+    key: 'bylaws',
+    label: 'اللائحة الأساسية',
+    description: 'صفحة الحوكمة: ملف اللائحة وبياناتها وأسئلتها.',
+    path: '/governance',
+    blocks: [
+      { id: 'head', section: 'bylaws', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
+      { id: 'document', section: 'bylaws', label: 'اللائحة الأساسية', note: 'الملف يُعرض صفحةً صفحة بجانب الوصف.', fields: ['title', 'text', 'document'] },
+      { id: 'facts', section: 'bylaws', label: 'بيانات اللائحة وأبوابها', fields: ['facts', 'parts'] },
+      { id: 'faq', section: 'bylaws', label: 'أسئلة عن الحوكمة', note: 'القسم الكحلي أسفل الصفحة.', fields: ['faq_title', 'faq'] },
     ],
   },
   {
@@ -402,6 +594,38 @@ export const sitePages: SitePage[] = [
         fields: [],
         manager: { route: 'admin.governance', label: 'افتح مدير الملفات' },
       },
+    ],
+  },
+  {
+    key: 'volunteer',
+    label: 'التطوع',
+    description: 'مجالات التطوع وأسئلته.',
+    path: '/volunteer',
+    blocks: [
+      { id: 'head', section: 'volunteer', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
+      { id: 'areas', section: 'volunteer', label: 'أين يمكنك أن تساعد', note: 'قائمة مرقّمة بجانب صورة.', fields: ['areas_title', 'areas', 'image'] },
+      { id: 'faq', section: 'volunteer', label: 'الأسئلة الشائعة', note: 'القسم الكحلي أسفل الصفحة.', fields: ['faq_title', 'faq'] },
+    ],
+  },
+  {
+    key: 'donate',
+    label: 'ادعم رُقي',
+    description: 'طرق الدعم ونموذج طلب الدعم.',
+    path: '/donate',
+    blocks: [
+      { id: 'head', section: 'donate', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
+      { id: 'ways', section: 'donate', label: 'طرق الدعم', note: 'بطاقات يختار منها الزائر.', fields: ['ways_title', 'ways'] },
+      { id: 'form', section: 'donate', label: 'نموذج طلب الدعم', note: 'يصل الطلب إلى «الرسائل».', fields: ['form_title', 'form_lead'] },
+    ],
+  },
+  {
+    key: 'contact',
+    label: 'تواصل معنا',
+    description: 'رأس الصفحة وملاحظة مواعيد الرد. البريد والهاتف من «الإعدادات».',
+    path: '/contact',
+    blocks: [
+      { id: 'head', section: 'contact', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
+      { id: 'note', section: 'contact', label: 'ملاحظة مواعيد الرد', fields: ['reply_note'] },
     ],
   },
 ]

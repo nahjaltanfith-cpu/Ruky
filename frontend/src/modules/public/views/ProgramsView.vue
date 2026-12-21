@@ -4,7 +4,6 @@ import ProgramsCollage from '../components/ProgramsCollage.vue'
 import SectionHeading from '../components/SectionHeading.vue'
 import DonateBand from '../components/DonateBand.vue'
 import { computed } from 'vue'
-import { partnershipSteps } from '../content/site'
 import { num } from '../content/sections'
 import { ed } from '../editing/bridge'
 import { useSiteSections } from '../stores/sections'
@@ -23,10 +22,9 @@ const programs = computed(() => store.sections.programs)
   <section class="border-t border-line bg-surface">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
       <div class="md:col-span-5">
-        <SectionHeading
-          title="صمّم برنامجًا مع رُقي"
-          lead="إذا كانت جهتك تحتاج كفاءات بمهارات محددة، نبني معك البرنامج من البداية."
-        />
+        <div v-bind="ed('programs', 'partner_title')">
+          <SectionHeading :title="programs.partner_title" :lead="programs.partner_lead ?? undefined" />
+        </div>
         <!-- Our square button: navy, coral fills from the center on hover -->
         <RouterLink
           :to="{ name: 'contact', query: { type: 'partnership' } }"
@@ -36,8 +34,8 @@ const programs = computed(() => store.sections.programs)
           <span class="relative">ابدأ الشراكة</span>
         </RouterLink>
       </div>
-      <ol class="space-y-8 md:col-span-6 md:col-start-7">
-        <li v-for="(s, i) in partnershipSteps" :key="s.title" class="flex gap-6">
+      <ol class="space-y-8 md:col-span-6 md:col-start-7" v-bind="ed('programs', 'partner_steps')">
+        <li v-for="(s, i) in programs.partner_steps" :key="i" class="flex gap-6">
           <span class="flex size-12 shrink-0 items-center justify-center rounded-sm bg-navy font-heading text-lg font-bold text-ivory">{{ num(i) }}</span>
           <div>
             <h3 class="text-xl font-bold">{{ s.title }}</h3>
@@ -51,8 +49,9 @@ const programs = computed(() => store.sections.programs)
   <!-- Closing band (user request): build a program with Ruqi instead of the support call.
        flush: no ivory strip between the white section and the band. -->
   <DonateBand
-    text="جهتك تحتاج كفاءات بمهارات محددة؟"
-    title="اصنع برنامجك التدريبي مع رُقي."
+    :text="programs.band_text ?? undefined"
+    :title="programs.band_title"
+    v-bind="ed('programs', 'band_title')"
     :action="{ to: { name: 'contact', query: { type: 'partnership' } }, label: 'اصنع برنامجك' }"
     flush
   />

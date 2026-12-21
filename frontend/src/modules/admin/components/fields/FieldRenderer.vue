@@ -4,6 +4,7 @@ import { CircleAlert } from 'lucide-vue-next'
 import type { Field } from '../../content/schemas'
 import type { Errors } from '../../content/validate'
 import ImageField from './ImageField.vue'
+import DocumentField from './DocumentField.vue'
 import GalleryField from './GalleryField.vue'
 import IconField from './IconField.vue'
 import LinkField from './LinkField.vue'
@@ -83,6 +84,7 @@ const iconImage = computed({
       :aria-describedby="describedby"
     />
     <ImageField v-else-if="field.type === 'image'" :id="id" v-model="value" :invalid="!!error" :fallback="fallback" />
+    <DocumentField v-else-if="field.type === 'document'" :id="id" v-model="value" :invalid="!!error" />
     <GalleryField v-else-if="field.type === 'gallery'" v-model="value" :max="field.max" :label="field.label" :fallback="fallback" />
     <IconField
       v-else-if="field.type === 'icon'"

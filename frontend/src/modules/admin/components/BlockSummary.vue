@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { assetUrl } from '@/modules/public/content/sections'
+import { assetUrl, type SiteDocument } from '@/modules/public/content/sections'
 import { iconFor } from '@/shared/icons/registry'
 import { blockFields, type Block, type Field } from '../content/schemas'
 
@@ -12,6 +12,8 @@ const props = defineProps<{ block: Block; data: Record<string, unknown> }>()
 
 const fields = computed(() => blockFields(props.block))
 const text = (f: Field) => String(props.data[f.key] ?? '').trim()
+const doc = (f: Field) => props.data[f.key] as SiteDocument | undefined
+const strings = (f: Field) => (Array.isArray(props.data[f.key]) ? (props.data[f.key] as string[]) : [])
 const list = (f: Field) => (Array.isArray(props.data[f.key]) ? (props.data[f.key] as Record<string, unknown>[]) : [])
 </script>
 
@@ -38,6 +40,24 @@ const list = (f: Field) => (Array.isArray(props.data[f.key]) ? (props.data[f.key
           {{ f.label
           }}{{ data[f.key] ? '' : f.fallback?.kind === 'default' ? ': الصورة الأصلية' : ': صورة مؤقتة حتى ترفع صورة' }}
         </p>
+      </div>
+
+      <div v-else-if="f.type === 'document' && doc(f)" class="flex items-center gap-3">
+        <img
+          v-if="doc(f)!.pages[0]"
+          :src="assetUrl(doc(f)!.pages[0]!)"
+          alt=""
+          class="h-14 w-10 shrink-0 rounded-sm border border-line bg-bg object-cover object-top"
+        />
+        <p class="text-sm text-ink-muted">{{ f.label }}: {{ doc(f)!.pages.length }} {{ doc(f)!.pages.length === 1 ? 'صفحة' : 'صفحات' }}</p>
+      </div>
+
+      <div v-else-if="f.type === 'strings'">
+        <p class="text-xs text-ink-muted">{{ f.label }} · {{ strings(f).length }}</p>
+        <p v-if="!strings(f).length" class="text-sm text-ink-muted">لا يوجد بعد.</p>
+        <ul v-else class="mt-1 flex flex-wrap gap-1.5">
+          <li v-for="(item, i) in strings(f).slice(0, 8)" :key="i" class="chip max-w-64 text-ink"><span class="truncate">{{ item }}</span></li>
+        </ul>
       </div>
 
       <div v-else-if="f.type === 'items'">

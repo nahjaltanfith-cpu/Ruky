@@ -26,6 +26,11 @@ enum SiteSectionKey: string
     case Programs = 'programs';
     case Services = 'services';
     case Governance = 'governance';
+    case Board = 'board';
+    case Bylaws = 'bylaws';
+    case Volunteer = 'volunteer';
+    case Donate = 'donate';
+    case Contact = 'contact';
 
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
@@ -35,6 +40,20 @@ enum SiteSectionKey: string
         $icon = ['nullable', 'string', Rule::in(config('cms.icons'))];
         $image = ['nullable', 'string', new SiteAsset('image')];
         $pageHead = ['page_title' => $text(80), 'page_lead' => $optional(400)];
+        // A titled list of short cards (volunteer areas, support ways, partnership steps).
+        $cards = static fn (string $key, int $min, int $max) => [
+            $key => ['required', 'array', 'min:'.$min, 'max:'.$max],
+            $key.'.*.title' => $text(80),
+            $key.'.*.text' => $text(400),
+        ];
+        // Fields added after launch: a stored copy without them still saves (the site shows the shipped text).
+        $later = static fn (array $rules): array => array_map(static fn (array $r): array => ['sometimes', ...$r], $rules);
+        $faq = [
+            'faq_title' => $text(80),
+            'faq' => ['present', 'array', 'max:12'],
+            'faq.*.q' => $text(200),
+            'faq.*.a' => $text(1000),
+        ];
 
         return match ($this) {
             self::Identity => [
@@ -42,6 +61,7 @@ enum SiteSectionKey: string
                 'mission' => $text(1500),
                 'mission_short' => $text(1000),
                 'aim' => $text(600),
+                ...$later(['tagline' => $text(200)]),
             ],
             self::About => [
                 'home_lead' => $text(400),
@@ -94,6 +114,13 @@ enum SiteSectionKey: string
                 'items.*.image' => $image,
                 'items.*.image_alt' => $optional(120),
                 'items.*.cta_label' => $text(40),
+                ...$later([
+                    'partner_title' => $text(80),
+                    'partner_lead' => $optional(400),
+                    ...$cards('partner_steps', 1, 6),
+                    'band_text' => $optional(120),
+                    'band_title' => $text(120),
+                ]),
             ],
             self::Services => [
                 ...$pageHead,
@@ -120,6 +147,52 @@ enum SiteSectionKey: string
                 'folders.*.files.*.pages' => ['present', 'array', 'max:120'],
                 'folders.*.files.*.pages.*' => ['required', 'string', new SiteAsset('image')],
                 'folders.*.files.*.size' => ['nullable', 'integer', 'min:0'],
+            ],
+            self::Board => [
+                ...$pageHead,
+                'term_label' => $optional(60),
+                // Names and roles only: never ID numbers (the board letter stays private).
+                'members' => ['required', 'array', 'min:1', 'max:15'],
+                'members.*.name' => $text(120),
+                'members.*.role' => $text(80),
+                'chairman_message' => $text(1500),
+                'chairman_image' => $image,
+            ],
+            self::Bylaws => [
+                ...$pageHead,
+                'title' => $text(80),
+                'text' => $optional(400),
+                'document' => ['required', 'array'],
+                'document.href' => ['required', 'string', new SiteAsset('pdf')],
+                'document.pages' => ['required', 'array', 'min:1', 'max:120'],
+                'document.pages.*' => ['required', 'string', new SiteAsset('image')],
+                'document.size' => ['nullable', 'integer', 'min:0'],
+                'facts' => ['present', 'array', 'max:8'],
+                'facts.*.label' => $text(60),
+                'facts.*.value' => $text(120),
+                'parts' => ['present', 'array', 'max:12'],
+                'parts.*' => $text(160),
+                ...$faq,
+            ],
+            self::Volunteer => [
+                ...$pageHead,
+                'areas_title' => $text(80),
+                ...$cards('areas', 1, 8),
+                'image' => $image,
+                ...$faq,
+            ],
+            self::Donate => [
+                ...$pageHead,
+                'ways_title' => $text(80),
+                ...$cards('ways', 1, 6),
+                'form_title' => $text(80),
+                'form_lead' => $optional(400),
+                'band_text' => $optional(120),
+                'band_title' => $text(120),
+            ],
+            self::Contact => [
+                ...$pageHead,
+                'reply_note' => $optional(200),
             ],
         };
     }

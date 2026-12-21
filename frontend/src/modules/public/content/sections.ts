@@ -65,13 +65,28 @@ export interface GovFolder {
   files: GovFile[]
 }
 
+/** A PDF on the site and its pages as images (so it reads on every phone). */
+export interface SiteDocument {
+  href: string
+  pages: string[]
+  size: number | null
+}
+export interface Card {
+  title: string
+  text: string
+}
+export interface FaqItem {
+  q: string
+  a: string
+}
+
 interface PageHead {
   page_title: string
   page_lead: string | null
 }
 
 export interface SiteSections {
-  identity: { vision: string; mission: string; mission_short: string; aim: string }
+  identity: { vision: string; mission: string; mission_short: string; aim: string; tagline: string }
   about: {
     home_lead: string
     home_image: Asset
@@ -88,9 +103,42 @@ export interface SiteSections {
   values: { items: ValueItem[] }
   goals: { image: Asset; items: GoalItem[] }
   paths: { items: PathItem[] }
-  programs: PageHead & { items: ProgramItem[] }
+  programs: PageHead & {
+    items: ProgramItem[]
+    partner_title: string
+    partner_lead: string | null
+    partner_steps: Card[]
+    band_text: string | null
+    band_title: string
+  }
   services: PageHead & { items: ServiceItem[] }
   governance: PageHead & { folders: GovFolder[] }
+  /** Names and roles only: never ID numbers. The first member is the chairman. */
+  board: PageHead & {
+    term_label: string | null
+    members: { name: string; role: string }[]
+    chairman_message: string
+    chairman_image: Asset
+  }
+  bylaws: PageHead & {
+    title: string
+    text: string | null
+    document: SiteDocument
+    facts: { label: string; value: string }[]
+    parts: string[]
+    faq_title: string
+    faq: FaqItem[]
+  }
+  volunteer: PageHead & { areas_title: string; areas: Card[]; image: Asset; faq_title: string; faq: FaqItem[] }
+  donate: PageHead & {
+    ways_title: string
+    ways: Card[]
+    form_title: string
+    form_lead: string | null
+    band_text: string | null
+    band_title: string
+  }
+  contact: PageHead & { reply_note: string | null }
 }
 
 export type SectionKey = keyof SiteSections

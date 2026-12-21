@@ -7,12 +7,17 @@ import {
   ChevronLeft,
   ExternalLink,
   FolderOpen,
+  HandHelping,
+  HeartHandshake,
   House,
   Info,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   PencilLine,
+  ScrollText,
+  UsersRound,
   X,
 } from 'lucide-vue-next'
 import BrandLogo from '@/shared/components/brand/BrandLogo.vue'
@@ -45,7 +50,18 @@ watch(
   { immediate: true },
 )
 
-const pageIcons: Record<string, typeof House> = { home: House, about: Info, programs: BookOpen, services: Briefcase, governance: FolderOpen }
+const pageIcons: Record<string, typeof House> = {
+  home: House,
+  about: Info,
+  board: UsersRound,
+  programs: BookOpen,
+  services: Briefcase,
+  bylaws: ScrollText,
+  governance: FolderOpen,
+  volunteer: HandHelping,
+  donate: HeartHandshake,
+  contact: MessageSquare,
+}
 const canContent = computed(() => auth.can('content.manage'))
 const manage = computed(() => adminNavigation.filter((item) => auth.canAny(item.permissions)))
 

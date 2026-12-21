@@ -17,7 +17,7 @@ const group = useId()
 
 <template>
   <div class="divide-y divide-line border-y border-line">
-    <details v-for="item in items" :key="item.q" :name="group" class="group">
+    <details v-for="(item, i) in items" :key="i" :name="group" class="group">
       <summary
         class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold transition-colors duration-(--duration) hover:text-ink-muted [&::-webkit-details-marker]:hidden"
       >

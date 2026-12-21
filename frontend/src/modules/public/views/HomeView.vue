@@ -11,7 +11,6 @@ import SiteIcon from '../components/SiteIcon.vue'
 import { num } from '../content/sections'
 import { ed } from '../editing/bridge'
 import { useSiteSections } from '../stores/sections'
-import { partnershipSteps } from '../content/site'
 import { valueColumns, programCell, isExternal } from '../content/layout'
 
 const store = useSiteSections()
@@ -355,7 +354,7 @@ const onHover = 'transition-colors duration-300 ease-brand group-hover:text-whit
         </RouterLink>
       </div>
       <ol class="grid gap-8 sm:grid-cols-3 md:col-span-8">
-        <li v-for="(step, i) in partnershipSteps" :key="step.title" class="border-s border-line ps-6">
+        <li v-for="(step, i) in s.programs.partner_steps" :key="i" class="border-s border-line ps-6">
           <span class="inline-flex size-10 items-center justify-center bg-navy font-heading font-bold text-ivory">
             {{ i + 1 }}
           </span>

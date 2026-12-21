@@ -4,9 +4,12 @@
  * Light section; a full-width navy band with a soft shadow that sits right on the footer, its content held to the content width: a small line on top,
  * the headline under it, both at the start, and the button at the end.
  */
+import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title?: string
     text?: string
@@ -17,13 +20,19 @@ withDefaults(
     action?: { to: RouteLocationRaw; label: string }
   }>(),
   {
-    title: 'كل دعم يقرّب شابًا من عمله الأول.',
-    text: 'ادعم برامج التدريب والتأهيل في رُقي.',
+    title: undefined,
+    text: undefined,
     showButton: true,
     flush: false,
     action: () => ({ to: { name: 'donate' }, label: 'ادعم رُقي' }),
   },
 )
+
+/** Without text from the page, the band shows the support call edited with the donate page. */
+const store = useSiteSections()
+const own = computed(() => props.title !== undefined)
+const shownTitle = computed(() => props.title ?? store.sections.donate.band_title)
+const shownText = computed(() => (own.value ? props.text : store.sections.donate.band_text))
 </script>
 
 <template>
@@ -32,9 +41,9 @@ withDefaults(
       <div
         class="mx-auto flex max-w-content flex-col gap-8 px-6 py-12 text-center md:flex-row md:text-start md:items-center md:justify-between md:py-16"
       >
-        <div>
-          <p class="text-ink-muted">{{ text }}</p>
-          <h2 class="mt-2 text-2xl leading-tight font-extrabold md:text-3xl">{{ title }}</h2>
+        <div v-bind="own ? {} : ed('donate', 'band_title')">
+          <p v-if="shownText" class="text-ink-muted">{{ shownText }}</p>
+          <h2 class="mt-2 text-2xl leading-tight font-extrabold md:text-3xl">{{ shownTitle }}</h2>
         </div>
 
         <!-- White button; hover: coral fills from the center outward -->

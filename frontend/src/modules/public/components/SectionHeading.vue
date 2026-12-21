@@ -20,7 +20,7 @@ const props = withDefaults(
     link?: { to: RouteLocationRaw; label: string }
     /** Center the header (no link): for bands whose content below is a symmetric grid. */
     center?: boolean
-    /** Keep the title on one line (short titles only). */
+    /** Keep the title on one line from 640px up (short titles only); a phone may wrap it. */
     nowrap?: boolean
   }>(),
   { as: 'h2', highlight: undefined, eyebrow: undefined, lead: undefined, link: undefined, center: false, nowrap: false },
@@ -40,7 +40,7 @@ const parts = computed(() => {
       <p v-if="eyebrow" class="mb-3 text-sm font-semibold text-accent-text">{{ eyebrow }}</p>
       <component
         :is="as"
-        :class="['font-heading text-3xl leading-tight font-extrabold md:text-4xl', nowrap && 'whitespace-nowrap']"
+        :class="['font-heading text-3xl leading-tight font-extrabold md:text-4xl', nowrap && 'sm:whitespace-nowrap']"
       >
         {{ parts.before }}<span v-if="parts.mark" class="text-spark">{{ parts.mark }}</span>{{ parts.after }}
       </component>

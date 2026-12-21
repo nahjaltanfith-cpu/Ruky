@@ -1,23 +1,33 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { CircleAlert, Mail, Phone } from 'lucide-vue-next'
 import UiButton from '@/shared/components/ui/UiButton.vue'
 import PageHero from '../components/PageHero.vue'
 import SectionHeading from '../components/SectionHeading.vue'
 import { useContactForm } from '../composables/useContactForm'
-import { supportWays } from '../content/site'
 import { useOrgContact } from '../composables/useOrgContact'
+import { num } from '../content/sections'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
 
 /**
  * Support page (user request): no bank transfer details. Visitors pick a way to support and leave
  * their details; the team calls them back. Sent through the existing contact API: the support way
  * goes in the subject, the phone number at the top of the message.
  */
-const num = (i: number) => String(i + 1).padStart(2, '0')
+const store = useSiteSections()
+const d = computed(() => store.sections.donate)
 const { form, submit, sent, loading, error } = useContactForm()
 const { email: orgEmail, phone: orgPhone } = useOrgContact()
 
-const way = ref<string>(supportWays[0]!.title)
+const way = ref<string>(d.value.ways[0]?.title ?? '')
+// The saved ways arrive after the first paint: keep the choice valid.
+watch(
+  () => d.value.ways.map((w) => w.title),
+  (titles) => {
+    if (!titles.includes(way.value)) way.value = titles[0] ?? ''
+  },
+)
 const phone = ref('')
 
 /** A support tile preselects its way in the form and moves to it. */
@@ -41,16 +51,15 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
 </script>
 
 <template>
-  <PageHero
-    title="ادعم رُقي"
-    lead="دعمك يموّل برامج تدريب وتأهيل للكفاءات الوطنية. نُعلن أوجه الصرف في تقريرنا السنوي."
-  />
+  <PageHero :title="d.page_title" :lead="d.page_lead ?? undefined" v-bind="ed('donate', 'page_title')" />
 
   <!-- Ways to support: each tile preselects its way in the form below -->
   <section class="mx-auto max-w-content px-6 py-16 md:py-24">
-    <SectionHeading eyebrow="طرق الدعم" title="اختر الطريقة التي تناسبك" />
-    <ol class="mt-12 grid gap-6 md:grid-cols-3">
-      <li v-for="(w, i) in supportWays" :key="w.title">
+    <div v-bind="ed('donate', 'ways_title')">
+      <SectionHeading eyebrow="طرق الدعم" :title="d.ways_title" />
+    </div>
+    <ol class="mt-12 grid gap-6 md:grid-cols-3" v-bind="ed('donate', 'ways')">
+      <li v-for="(w, i) in d.ways" :key="i">
         <button
           type="button"
           :class="[
@@ -72,10 +81,9 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
   <section id="support-form" class="scroll-mt-32 bg-surface-2">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
       <div class="md:col-span-4">
-        <SectionHeading
-          title="تواصل معنا لترتيب دعمك"
-          lead="اترك بياناتك وطريقة الدعم التي تناسبك، ويتواصل معك أحد أعضاء فريق الجمعية لترتيب التفاصيل."
-        />
+        <div v-bind="ed('donate', 'form_title')">
+          <SectionHeading :title="d.form_title" :lead="d.form_lead ?? undefined" />
+        </div>
         <ul class="mt-8 space-y-4 border-t border-line pt-8">
           <li v-if="orgPhone" class="flex items-start gap-3">
             <Phone :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
@@ -93,7 +101,7 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
           <div class="sm:col-span-2">
             <label for="d-way" class="block font-semibold">طريقة الدعم</label>
             <select id="d-way" v-model="way" :class="[input, 'h-12 border-line-strong']">
-              <option v-for="w in supportWays" :key="w.title" :value="w.title">{{ w.title }}</option>
+              <option v-for="(w, i) in d.ways" :key="i" :value="w.title">{{ w.title }}</option>
             </select>
           </div>
           <div>

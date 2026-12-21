@@ -4,9 +4,12 @@ import { Facebook, Instagram, Linkedin, Twitter, Youtube } from 'lucide-vue-next
 import BrandLogo from '@/shared/components/brand/BrandLogo.vue'
 import { org } from '../content/site'
 import { useOrgContact } from '../composables/useOrgContact'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
 
 const socialIcons = { x: Twitter, linkedin: Linkedin, instagram: Instagram, youtube: Youtube, facebook: Facebook }
 const { phone, address, social } = useOrgContact()
+const store = useSiteSections()
 
 /** Footer (reference 20-footer-69): logo + statement, link columns, contact, legal row. */
 const columns = [
@@ -53,7 +56,7 @@ const showLegal = false
         <!-- The logo file carries its own safe space (~16% of its height on each side): pull it up so the
              visible mark lines up with the column headings, and keep the tagline close under it. -->
         <BrandLogo variant="color" class="-mt-4 w-40" />
-        <p class="mt-2 max-w-sm font-bold text-black">{{ org.tagline }}</p>
+        <p class="mt-2 max-w-sm font-bold text-black" v-bind="ed('identity', 'tagline')">{{ store.sections.identity.tagline }}</p>
         <address v-if="showContact" class="mt-6 space-y-1 text-sm text-ink-muted not-italic">
           <p v-if="address">{{ address }}</p>
           <p v-if="phone" dir="ltr" class="text-end">{{ phone }}</p>
