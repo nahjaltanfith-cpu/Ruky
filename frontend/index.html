@@ -9,6 +9,11 @@
     <meta name="robots" content="index, follow">
     <!-- rel=canonical is set per page by the router (src/router/index.ts) -->
 
+    <!-- Speed: page content starts downloading with the HTML, not after the app's JavaScript
+         (read by publicApi.sections() with a matching fetch); stock placeholder photos come from Unsplash. -->
+    <link rel="preload" href="/api/v1/public/sections" as="fetch" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+
     <!-- Icons and installable app -->
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">

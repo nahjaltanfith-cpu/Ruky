@@ -59,7 +59,8 @@ const floatCards = computed(() => [
 <template>
   <section class="theme-dark relative overflow-hidden">
     <!-- Backdrop photo under a solid navy veil -->
-    <SiteImage :src="store.sections.about.hero_bg_image" label="قاعة تدريب" bare class="absolute inset-0" v-bind="ed('about', 'hero_bg_image')" />
+    <!-- The page's largest image (LCP): loaded first -->
+    <SiteImage :src="store.sections.about.hero_bg_image" label="قاعة تدريب" bare priority class="absolute inset-0" v-bind="ed('about', 'hero_bg_image')" />
     <div class="absolute inset-0 bg-navy/85" aria-hidden="true" />
 
     <!-- Slanted coral panel (desktop) -->

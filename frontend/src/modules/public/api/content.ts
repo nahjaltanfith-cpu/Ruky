@@ -19,10 +19,18 @@ export const publicApi = {
     return data.data
   },
 
-  /** Editable site parts as { key: data }; keys never saved in the CMS are missing. */
+  /**
+   * Editable site parts as { key: data }; keys never saved in the CMS are missing.
+   * Plain fetch (not axios) on purpose: index.html preloads this URL, and only a fetch() with the same
+   * mode/credentials picks up that early response, so pages can render without waiting a round trip.
+   */
   async sections(): Promise<Partial<Record<SectionKey, unknown>>> {
-    const { data } = await http.get<ResourceResponse<Partial<Record<SectionKey, unknown>>>>(`${base}/sections`)
-    return data.data
+    const res = await fetch(`${import.meta.env.VITE_API_URL ?? ''}${base}/sections`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) throw new Error(`sections: HTTP ${res.status}`)
+    const body = (await res.json()) as ResourceResponse<Partial<Record<SectionKey, unknown>>>
+    return body.data
   },
 
   async categories(): Promise<PublicCategory[]> {

@@ -16,6 +16,8 @@ const props = withDefaults(
     kind?: 'scene' | 'person' | 'place'
     index?: number
     bare?: boolean
+    /** Above-the-fold image (the page's LCP): loaded first, never lazily. */
+    priority?: boolean
   }>(),
   { alt: '', ratio: 'aspect-4/3', kind: 'scene' },
 )
@@ -26,7 +28,13 @@ const url = () => (props.src ? assetUrl(props.src) : props.fallback)
 <template>
   <!-- One root element either way, so attributes (edit tags, classes) land on it -->
   <div v-if="url()" :class="bare ? 'overflow-hidden' : ['overflow-hidden bg-surface-2', ratio]">
-    <img :src="url()" :alt="alt" loading="lazy" class="size-full object-cover" />
+    <img
+      :src="url()"
+      :alt="alt"
+      :loading="priority ? 'eager' : 'lazy'"
+      :fetchpriority="priority ? 'high' : undefined"
+      class="size-full object-cover"
+    />
   </div>
-  <TempImage v-else :label="label" :ratio="ratio" :kind="kind" :index="index" :bare="bare" />
+  <TempImage v-else :label="label" :ratio="ratio" :kind="kind" :index="index" :bare="bare" :priority="priority" />
 </template>

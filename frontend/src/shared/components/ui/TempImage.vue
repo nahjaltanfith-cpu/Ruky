@@ -19,6 +19,8 @@ const props = withDefaults(
     index?: number
     /** Full-bleed background: no radius, no ratio, fills the parent. */
     bare?: boolean
+    /** Above-the-fold image (the page's LCP): loaded first, never lazily. */
+    priority?: boolean
   }>(),
   { ratio: 'aspect-4/3', tone: 'sand', kind: 'scene' },
 )
@@ -28,10 +30,16 @@ const src = computed(() => tempPhotoUrl(props.label, props.kind, props.index))
 
 <template>
   <div v-if="bare" class="overflow-hidden">
-    <img :src="src" alt="" class="size-full object-cover" />
+    <img :src="src" alt="" :fetchpriority="priority ? 'high' : undefined" class="size-full object-cover" />
   </div>
   <!-- Square corners: the brand is built on squares (logo, pattern) -->
   <div v-else :class="['overflow-hidden', ratio, tone === 'sand' ? 'bg-surface-2' : 'bg-surface']">
-    <img :src="src" :alt="label" loading="lazy" class="size-full object-cover" />
+    <img
+      :src="src"
+      :alt="label"
+      :loading="priority ? 'eager' : 'lazy'"
+      :fetchpriority="priority ? 'high' : undefined"
+      class="size-full object-cover"
+    />
   </div>
 </template>
