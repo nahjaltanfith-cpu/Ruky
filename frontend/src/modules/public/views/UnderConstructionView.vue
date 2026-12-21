@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Shown for every public page that is not open yet (see `openPages` in ../routes.ts).
+ * Shown for every public page that is closed (see `closedPages` in ../routes.ts).
  * Header and footer come from PublicLayout; this fills the middle only.
  */
 </script>

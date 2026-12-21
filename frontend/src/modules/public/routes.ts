@@ -3,21 +3,20 @@ import PublicLayout from './layouts/PublicLayout.vue'
 import { inEditor } from './editing/bridge'
 
 /**
- * Pages open to visitors on the live site. Every other public page keeps its URL and route name (so links
- * keep working) but shows the "under construction" view between the header and the footer.
- * Locally (`npm run dev`) every page is open, so work on them can go on. To open a page live, add its
- * route name here. Inside the dashboard's visual editor every page is open too, so editors can work on
- * pages before they go live.
+ * Pages closed to visitors on the live site: they keep their URL and route name but show the
+ * "under construction" view between the header and the footer. Every public page is open since
+ * 2026-12-22 (user request); only the internal design reference stays closed. To close a page again,
+ * add its route name here. Locally (`npm run dev`) and inside the dashboard's visual editor every page is open.
  */
-const openPages = new Set<string>(['home', 'contact'])
+const closedPages = new Set<string>(['design-reference'])
 const allOpen = import.meta.env.DEV || inEditor
 
 type Lazy = () => Promise<unknown>
 const underConstruction: Lazy = () => import('./views/UnderConstructionView.vue')
 
-/** The real page when it is open, the "under construction" view otherwise. */
+/** The real page unless it is closed, the "under construction" view otherwise. */
 const page = (name: string, component: Lazy) =>
-  allOpen || openPages.has(name) ? component : underConstruction
+  allOpen || !closedPages.has(name) ? component : underConstruction
 
 /** Public website routes. Lazy-loaded so the CMS code never ships to visitors. */
 export const publicRoutes: RouteRecordRaw[] = [
