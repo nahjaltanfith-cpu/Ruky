@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { CircleAlert, Mail, MapPin, Phone } from 'lucide-vue-next'
-import UiButton from '@/shared/components/ui/UiButton.vue'
-import PageHero from '../components/PageHero.vue'
+import { ArrowRight, CircleAlert, CircleCheck, Mail, MapPin, Phone } from 'lucide-vue-next'
+import BrandLogo from '@/shared/components/brand/BrandLogo.vue'
+import TempImage from '@/shared/components/ui/TempImage.vue'
+import UiSelect from '@/shared/components/ui/UiSelect.vue'
 import { useContactForm } from '../composables/useContactForm'
-import { requestTypes } from '../content/site'
+import { org, requestTypes } from '../content/site'
 import { useOrgContact } from '../composables/useOrgContact'
 import { ed } from '../editing/bridge'
 import { useSiteSections } from '../stores/sections'
 
 /**
- * Contact (reference 19-contact-73). Partnership, membership, volunteering and consultations come
- * here with ?type=..., which preselects the request type. The type is sent as the subject prefix,
- * so the existing contact API needs no change.
+ * Contact (user reference: split card, form on a dark panel beside a photo with a quote).
+ * One navy card: the form on the start side (right in RTL), the photo with the association's line
+ * on the other. Partnership, membership, volunteering and consultations come here with ?type=...,
+ * which preselects the request type. The type is sent as the subject prefix, so the contact API
+ * needs no change.
  */
 const route = useRoute()
 const { form, submit, sent, loading, error } = useContactForm()
@@ -39,116 +42,173 @@ async function send() {
   if (sent.value) topic.value = ''
 }
 
+// Filled fields on the navy card (surface = navy-2 inside theme-dark); the placeholder carries the label.
 const input =
-  'mt-2 w-full rounded-sm border bg-surface px-4 transition-colors duration-(--duration) hover:border-ink'
-const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-2 border-danger' : 'border-line-strong']
+  'w-full rounded-sm border bg-surface px-5 font-medium text-ink placeholder:text-ink placeholder:opacity-100 transition-colors duration-(--duration) hover:border-line-strong'
+const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-2 border-spark' : 'border-transparent']
 </script>
 
 <template>
-  <PageHero :title="c.page_title" :lead="c.page_lead ?? undefined" v-bind="ed('contact', 'page_title')" />
+  <section class="mx-auto max-w-wide px-4 py-6 md:px-6 md:py-8">
+    <div class="theme-dark grid gap-3 rounded-md p-3 lg:grid-cols-2 lg:p-4">
+      <!-- Form (the start side: right in RTL) -->
+      <div class="flex flex-col justify-center px-3 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <BrandLogo variant="reversed" class="w-32" />
 
-  <section class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
-    <form class="md:col-span-7" novalidate @submit.prevent="send">
-      <div class="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label for="c-type" class="block font-semibold">نوع الطلب</label>
-          <select id="c-type" v-model="type" :class="[input, 'h-12 border-line-strong']">
-            <option v-for="t in requestTypes" :key="t.value" :value="t.value">{{ t.label }}</option>
-          </select>
-        </div>
-        <div>
-          <label for="c-topic" class="block font-semibold">الموضوع <span class="font-normal text-ink-muted">(اختياري)</span></label>
-          <input id="c-topic" v-model="topic" maxlength="150" :class="[input, 'h-12 border-line-strong']" />
-        </div>
-        <div>
-          <label for="c-name" class="block font-semibold">الاسم</label>
-          <input
-            id="c-name"
-            v-model="form.name"
-            name="name"
-            autocomplete="name"
-            required
-            maxlength="120"
-            :aria-invalid="!!error?.field('name')"
-            aria-describedby="c-name-error"
-            :class="[fieldClass('name'), 'h-12']"
-          />
-          <p v-if="error?.field('name')" id="c-name-error" class="mt-2 flex items-center gap-2 text-sm text-danger">
-            <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('name') }}
+        <h1 class="mt-10 font-heading text-3xl leading-tight font-extrabold md:text-4xl" v-bind="ed('contact', 'page_title')">
+          {{ c.page_title }}
+        </h1>
+        <p class="mt-4 text-md text-ink-muted">
+          تفضّل بمراسلتنا عبر النموذج، أو مباشرة على
+          <a :href="`mailto:${email}`" dir="ltr" class="font-semibold text-ink underline underline-offset-4 hover:text-accent-text">{{ email }}</a>
+        </p>
+
+        <form class="mt-10" novalidate @submit.prevent="send">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="c-name" class="sr-only">الاسم</label>
+              <input
+                id="c-name"
+                v-model="form.name"
+                name="name"
+                autocomplete="name"
+                required
+                maxlength="120"
+                placeholder="الاسم"
+                :aria-invalid="!!error?.field('name')"
+                aria-describedby="c-name-error"
+                :class="[fieldClass('name'), 'h-14']"
+              />
+              <p v-if="error?.field('name')" id="c-name-error" class="mt-2 flex items-center gap-2 text-sm text-accent-text">
+                <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('name') }}
+              </p>
+            </div>
+            <div>
+              <label for="c-email" class="sr-only">البريد الإلكتروني</label>
+              <input
+                id="c-email"
+                v-model="form.email"
+                type="email"
+                name="email"
+                autocomplete="email"
+                required
+                maxlength="255"
+                placeholder="البريد الإلكتروني"
+                :aria-invalid="!!error?.field('email')"
+                aria-describedby="c-email-error"
+                :class="[fieldClass('email'), 'h-14']"
+              />
+              <p v-if="error?.field('email')" id="c-email-error" class="mt-2 flex items-center gap-2 text-sm text-accent-text">
+                <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('email') }}
+              </p>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="c-type" class="sr-only">نوع الطلب</label>
+              <UiSelect id="c-type" v-model="type" :options="requestTypes" trigger-class="h-14 bg-surface px-5" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="c-topic" class="sr-only">الموضوع (اختياري)</label>
+              <input
+                id="c-topic"
+                v-model="topic"
+                maxlength="150"
+                placeholder="الموضوع (اختياري)"
+                :class="[input, 'h-14 border-transparent']"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="c-message" class="sr-only">الرسالة</label>
+              <textarea
+                id="c-message"
+                v-model="form.message"
+                name="message"
+                rows="4"
+                required
+                minlength="10"
+                maxlength="5000"
+                placeholder="الرسالة"
+                :aria-invalid="!!error?.field('message')"
+                aria-describedby="c-message-error"
+                :class="[fieldClass('message'), 'resize-none py-4']"
+              />
+              <p v-if="error?.field('message')" id="c-message-error" class="mt-2 flex items-center gap-2 text-sm text-accent-text">
+                <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('message') }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Honeypot: hidden from people and assistive tech, bots fill it. -->
+          <input v-model="form.website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
+
+          <p v-if="c.reply_note" class="mt-6 flex items-center gap-3 text-sm text-ink-muted" v-bind="ed('contact', 'reply_note')">
+            <span class="size-3 shrink-0 bg-spark" aria-hidden="true" />{{ c.reply_note }}
           </p>
-        </div>
-        <div>
-          <label for="c-email" class="block font-semibold">البريد الإلكتروني</label>
-          <input
-            id="c-email"
-            v-model="form.email"
-            type="email"
-            dir="ltr"
-            name="email"
-            autocomplete="email"
-            required
-            maxlength="255"
-            :aria-invalid="!!error?.field('email')"
-            aria-describedby="c-email-error"
-            :class="[fieldClass('email'), 'h-12 text-end']"
-          />
-          <p v-if="error?.field('email')" id="c-email-error" class="mt-2 flex items-center gap-2 text-sm text-danger">
-            <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('email') }}
+
+          <!-- The site's button on navy (same as the donate band): white, square; hover: coral fills from the center outward -->
+          <button
+            type="submit"
+            :disabled="loading"
+            class="group relative mt-8 flex h-14 w-full items-center justify-center gap-3 overflow-hidden bg-white px-8 font-bold text-navy transition-colors duration-300 ease-brand hover:text-white focus-visible:text-white active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:text-navy"
+          >
+            <span class="fill-center absolute inset-0 bg-accent group-disabled:hidden" aria-hidden="true" />
+            <span class="relative">{{ loading ? 'جارٍ الإرسال...' : 'إرسال الرسالة' }}</span>
+          </button>
+
+          <p v-if="sent" role="status" class="mt-4 flex items-center gap-2 font-semibold">
+            <CircleCheck :size="20" :stroke-width="1.5" class="text-spark" aria-hidden="true" />
+            تم استلام رسالتك، وسنعود إليك قريبًا.
           </p>
-        </div>
-        <div class="sm:col-span-2">
-          <label for="c-message" class="block font-semibold">الرسالة</label>
-          <textarea
-            id="c-message"
-            v-model="form.message"
-            name="message"
-            rows="6"
-            required
-            minlength="10"
-            maxlength="5000"
-            :aria-invalid="!!error?.field('message')"
-            aria-describedby="c-message-error"
-            :class="[fieldClass('message'), 'py-3']"
-          />
-          <p v-if="error?.field('message')" id="c-message-error" class="mt-2 flex items-center gap-2 text-sm text-danger">
-            <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('message') }}
+          <p v-else-if="error && error.kind !== 'validation'" role="alert" class="mt-4 flex items-center gap-2 text-accent-text">
+            <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.message }}
           </p>
-        </div>
-      </div>
+        </form>
 
-      <!-- Honeypot: hidden from people and assistive tech, bots fill it. -->
-      <input v-model="form.website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
-
-      <div class="mt-8 flex flex-wrap items-center gap-6">
-        <UiButton type="submit" variant="secondary" size="lg" :disabled="loading" class="min-w-40">
-          {{ loading ? 'جارٍ الإرسال...' : 'إرسال' }}
-        </UiButton>
-        <p v-if="sent" role="status" class="font-semibold text-success">تم استلام رسالتك، وسنعود إليك قريبًا.</p>
-        <p v-else-if="error && error.kind !== 'validation'" role="alert" class="text-danger">{{ error.message }}</p>
-      </div>
-    </form>
-
-    <aside class="md:col-span-4 md:col-start-9">
-      <div class="rounded-md bg-surface-2 p-8">
-        <h2 class="text-xl font-bold">بيانات التواصل</h2>
-        <ul class="mt-6 space-y-4">
-          <li v-if="phone" class="flex items-start gap-3">
-            <Phone :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            <a :href="`tel:${phone.replace(/[^+0-9]/g, '')}`" dir="ltr" class="hover:underline">{{ phone }}</a>
+        <ul v-if="phone || address" class="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-6 text-sm text-ink-muted">
+          <li v-if="phone" class="flex items-center gap-2">
+            <Phone :size="16" :stroke-width="1.5" aria-hidden="true" />
+            <a :href="`tel:${phone.replace(/[^+0-9]/g, '')}`" dir="ltr" class="hover:text-ink">{{ phone }}</a>
           </li>
-          <li class="flex items-start gap-3">
-            <Mail :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            <a :href="`mailto:${email}`" dir="ltr" class="hover:underline">{{ email }}</a>
+          <li class="flex items-center gap-2">
+            <Mail :size="16" :stroke-width="1.5" aria-hidden="true" />
+            <a :href="`mailto:${email}`" dir="ltr" class="hover:text-ink">{{ email }}</a>
           </li>
-          <li v-if="address" class="flex items-start gap-3">
-            <MapPin :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            {{ address }}
+          <li v-if="address" class="flex items-center gap-2">
+            <MapPin :size="16" :stroke-width="1.5" aria-hidden="true" />{{ address }}
           </li>
         </ul>
-        <p v-if="c.reply_note" class="mt-8 border-t border-line pt-6 text-sm text-ink-muted" v-bind="ed('contact', 'reply_note')">
-          {{ c.reply_note }}
-        </p>
       </div>
-    </aside>
+
+      <!-- Photo with the association's line (the other side) -->
+      <div class="relative min-h-120 overflow-hidden rounded-md lg:min-h-0">
+        <TempImage bare kind="place" label="مكتب جمعية رُقي" class="absolute inset-0" />
+        <div class="absolute inset-0 bg-overlay/45" aria-hidden="true" />
+
+        <RouterLink
+          :to="{ name: 'home' }"
+          class="absolute start-5 top-5 inline-flex h-10 items-center gap-2 rounded-sm bg-navy px-4 text-sm font-medium text-ivory transition-colors duration-(--duration) hover:bg-navy-2 active:translate-y-px"
+        >
+          <ArrowRight :size="16" :stroke-width="1.5" aria-hidden="true" />
+          الرئيسية
+        </RouterLink>
+
+        <figure class="absolute inset-x-0 bottom-0 px-8 pb-10 text-center text-ivory">
+          <!-- The logo's squares in place of rating stars: three filled, one outlined, one coral diamond -->
+          <div class="flex items-center justify-center gap-1.5" aria-hidden="true">
+            <span class="size-3 bg-ivory" />
+            <span class="size-3 bg-ivory" />
+            <span class="size-3 bg-ivory" />
+            <span class="size-3 border border-ivory" />
+            <span class="ms-1 size-2.5 rotate-45 bg-spark" />
+          </div>
+          <blockquote class="mx-auto mt-6 max-w-md font-heading text-xl leading-snug font-bold lg:text-2xl">
+            «{{ org.tagline }}»
+          </blockquote>
+          <figcaption class="mt-4 text-md text-ivory/80">— {{ org.name }}</figcaption>
+        </figure>
+      </div>
+    </div>
   </section>
 </template>
