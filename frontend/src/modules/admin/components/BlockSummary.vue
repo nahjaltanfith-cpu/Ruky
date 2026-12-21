@@ -25,11 +25,19 @@ const list = (f: Field) => (Array.isArray(props.data[f.key]) ? (props.data[f.key
       </div>
 
       <div v-else-if="f.type === 'image'" class="flex items-center gap-3">
-        <img v-if="data[f.key]" :src="assetUrl(String(data[f.key]))" alt="" class="size-14 shrink-0 rounded-sm border border-line object-cover" />
+        <img
+          v-if="data[f.key] || f.fallback"
+          :src="data[f.key] ? assetUrl(String(data[f.key])) : f.fallback!.photos(f.key)[0]"
+          alt=""
+          :class="['size-14 shrink-0 rounded-sm border bg-bg object-cover', data[f.key] ? 'border-line' : 'border-dashed border-line-strong']"
+        />
         <span v-else class="grid size-14 shrink-0 place-items-center rounded-sm border border-dashed border-line-strong text-xs text-ink-muted">
-          مؤقتة
+          لا صورة
         </span>
-        <p class="text-sm text-ink-muted">{{ f.label }}{{ data[f.key] ? '' : ': تظهر صورة مؤقتة حتى ترفع صورة' }}</p>
+        <p class="text-sm text-ink-muted">
+          {{ f.label
+          }}{{ data[f.key] ? '' : f.fallback?.kind === 'default' ? ': الصورة الأصلية' : ': صورة مؤقتة حتى ترفع صورة' }}
+        </p>
       </div>
 
       <div v-else-if="f.type === 'items'">

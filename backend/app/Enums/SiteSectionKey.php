@@ -46,6 +46,7 @@ enum SiteSectionKey: string
             self::About => [
                 'home_lead' => $text(400),
                 'home_image' => $image,
+                'hero_image' => $image,
                 ...$pageHead,
                 'mission_image' => $image,
                 'values_lead' => $optional(200),

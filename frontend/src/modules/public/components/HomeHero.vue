@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { Briefcase, GraduationCap, Target, UsersRound } from 'lucide-vue-next'
 import TempImage from '@/shared/components/ui/TempImage.vue'
 import { useSiteSections } from '../stores/sections'
+import { assetUrl } from '../content/sections'
+import { ed } from '../editing/bridge'
 // Licensed cut-out supplied by the user on 2026-12-21 (WebP with transparency; source PNG stays local).
 import heroPerson from '@/assets/hero/hero-person.webp'
 
@@ -21,6 +23,8 @@ const mobileOrder = ['order-1', 'order-2', 'order-3']
 /** Programs come from the CMS; the hero shows the first three. */
 const store = useSiteSections()
 const programs = computed(() => store.sections.programs.items)
+// The cut-out figure: the one chosen in the dashboard, or the bundled one until then.
+const heroSrc = computed(() => (store.sections.about.hero_image ? assetUrl(store.sections.about.hero_image) : heroPerson))
 const chips = computed(() => {
   const first = programs.value.slice(0, 3)
   // Rank by title length (index breaks ties, so two equal titles still get different places).
@@ -134,8 +138,8 @@ const floatCards = computed(() => [
              bottom edge, which crops it (head to thighs, like the reference). md+: -mb-32 cancels the
              bottom padding so the crop line is the hero's edge. -->
         <div class="relative mx-auto flex h-104 w-full justify-center overflow-hidden md:-mb-32 md:w-fit md:h-144 md:translate-x-24 md:-translate-y-16 md:overflow-visible">
-          <!-- Cut-out figure, no frame: floats over the rings. TRIAL image (unlicensed preview), local only. -->
-          <img :src="heroPerson" alt="" class="block h-160 w-auto max-w-none object-contain md:h-256" />
+          <!-- Cut-out figure, no frame: floats over the rings. Editable in the dashboard (about.hero_image). -->
+          <img :src="heroSrc" alt="" class="block h-160 w-auto max-w-none object-contain md:h-256" v-bind="ed('about', 'hero_image')" />
 
           <!-- Two floating cards, diagonally opposite: each begins mid-figure and runs outward -->
           <!-- Links with the hero's hover: a navy fill grows from the center outward, icon and text turn white -->

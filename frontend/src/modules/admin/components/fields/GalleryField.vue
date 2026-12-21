@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ArrowLeft, ArrowRight, GripVertical, Trash2 } from 'lucide-vue-next'
 import { assetUrl } from '@/modules/public/content/sections'
 import FileUploadZone from '../upload/FileUploadZone.vue'
@@ -10,9 +10,14 @@ import { uploadImage } from '../../lib/uploadTasks'
 /**
  * Several pictures in order (a program's photos): thumbnails with their position, move earlier / later
  * (buttons or drag), remove; the upload zone stays until the limit is reached.
+ * Places with no uploaded picture show the temporary photo the site puts there (`fallback`), marked
+ * «مؤقتة», so the editor sees the same set of pictures as a visitor.
  */
 const model = defineModel<string[]>({ default: () => [] })
-const props = defineProps<{ max: number; label: string }>()
+const props = defineProps<{ max: number; label: string; fallback?: { kind: 'default' | 'temp'; photos: string[] } }>()
+
+/** The site's photos for the places not filled yet, in order. */
+const placeholders = computed(() => (props.fallback?.photos ?? []).slice(model.value.length, props.max))
 
 const uploads = useUploads()
 const dragFrom = ref<number | null>(null)
@@ -42,7 +47,7 @@ function drop(i: number) {
 
 <template>
   <div>
-    <ol v-if="model.length" class="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <ol v-if="model.length || placeholders.length" class="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
       <li
         v-for="(src, i) in model"
         :key="src"
@@ -83,7 +88,19 @@ function drop(i: number) {
           </button>
         </div>
       </li>
+      <li v-for="(src, j) in placeholders" :key="`temp-${j}`" class="overflow-hidden rounded-md border border-dashed border-line-strong bg-surface">
+        <div class="relative">
+          <img :src="src" alt="" class="aspect-4/3 w-full bg-bg object-cover" />
+          <span class="num-badge absolute top-2 right-2">{{ model.length + j + 1 }}</span>
+        </div>
+        <p class="border-t border-line px-2 py-1.5 text-xs text-ink-muted">
+          {{ fallback?.kind === 'default' ? 'الصورة الحالية' : 'صورة مؤقتة على الموقع' }}
+        </p>
+      </li>
     </ol>
+    <p v-if="placeholders.length" class="hint mb-3 mt-0">
+      الصور المؤقتة من مكتبة صور، وتظهر على الموقع حتى ترفع صور البرنامج؛ كل صورة ترفعها تحل محل واحدة منها بالترتيب.
+    </p>
     <FileUploadZone
       kind="image"
       :accept="IMAGE_ACCEPT"

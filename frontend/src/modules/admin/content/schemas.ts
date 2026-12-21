@@ -1,4 +1,7 @@
 import type { SectionKey } from '@/modules/public/content/sections'
+import { tempPhotoUrl } from '@/shared/components/ui/tempPhoto'
+import goalPhoto from '@/assets/goal/goal.webp'
+import heroPerson from '@/assets/hero/hero-person.webp'
 import { shortId } from '../lib/media'
 
 /**
@@ -16,11 +19,25 @@ interface Base {
   label: string
   hint?: string
 }
+
+/**
+ * What the site shows while an image field is empty, so the dashboard can show the same picture:
+ * `default` is a bundled photo that stays until one is uploaded; `temp` is a temporary stock photo
+ * (TempImage) that should be replaced by a real one. `photos` gets the field's path (items.2.images)
+ * and returns the picture(s) in site order, computed exactly as the site does.
+ */
+export interface ImageFallback {
+  kind: 'default' | 'temp'
+  photos: (path: string) => string[]
+}
+const fixed = (url: string): ImageFallback['photos'] => () => [url]
+/** The list index in a path such as items.2.images. */
+const itemIndex = (path: string) => Number(path.split('.').at(-2) ?? 0)
 export type Field =
   | (Base & { type: 'text'; max: number; optional?: boolean })
   | (Base & { type: 'textarea'; max: number; optional?: boolean; rows?: number })
-  | (Base & { type: 'image' })
-  | (Base & { type: 'gallery'; max: number })
+  | (Base & { type: 'image'; fallback?: ImageFallback })
+  | (Base & { type: 'gallery'; max: number; fallback?: ImageFallback })
   /** `imageKey`: where an uploaded icon picture goes; without it, only the icon set is offered. */
   | (Base & { type: 'icon'; imageKey?: string })
   | (Base & { type: 'link' })
@@ -72,7 +89,21 @@ export const sectionFields: Record<SectionKey, Field[]> = {
       max: 400,
       rows: 3,
     },
-    { type: 'image', key: 'home_image', label: 'الصورة بجانب «من نحن»', hint: 'صورة طولية. بدون صور نساء (قاعدة الموقع).' },
+    {
+      type: 'image',
+      key: 'hero_image',
+      label: 'صورة الواجهة',
+      hint: 'الصورة المفرّغة في أعلى الرئيسية: PNG بخلفية شفافة، طولية. بدون صور نساء (قاعدة الموقع).',
+      fallback: { kind: 'default', photos: fixed(heroPerson) },
+    },
+    {
+      type: 'image',
+      key: 'home_image',
+      label: 'الصورة بجانب «من نحن»',
+      hint: 'صورة طولية. بدون صور نساء (قاعدة الموقع).',
+      // HomeView: <SiteImage label="قاعة اجتماعات" kind="place" :index="0">
+      fallback: { kind: 'temp', photos: fixed(tempPhotoUrl('قاعة اجتماعات', 'place', 0)) },
+    },
     pageTitle,
     pageLead,
     {
@@ -80,6 +111,8 @@ export const sectionFields: Record<SectionKey, Field[]> = {
       key: 'mission_image',
       label: 'الصورة خلف بطاقة «رسالتنا»',
       hint: 'تظهر تحت طبقة داكنة، فاختر صورة هادئة.',
+      // AboutView: <SiteImage label="فريق الجمعية في ورشة عمل">
+      fallback: { kind: 'temp', photos: fixed(tempPhotoUrl('فريق الجمعية في ورشة عمل')) },
     },
     {
       type: 'text',
@@ -137,7 +170,13 @@ export const sectionFields: Record<SectionKey, Field[]> = {
         { type: 'textarea', key: 'text', label: 'شرح الهدف', max: 500, rows: 3 },
       ],
     },
-    { type: 'image', key: 'image', label: 'صورة القسم', hint: 'تظهر خلف الأهداف على الشاشات الكبيرة، وفوقها على الجوال.' },
+    {
+      type: 'image',
+      key: 'image',
+      label: 'صورة القسم',
+      hint: 'تظهر خلف الأهداف على الشاشات الكبيرة، وفوقها على الجوال.',
+      fallback: { kind: 'default', photos: fixed(goalPhoto) },
+    },
   ],
   paths: [
     {
@@ -205,6 +244,8 @@ export const sectionFields: Record<SectionKey, Field[]> = {
           label: 'صور البرنامج',
           hint: 'حتى ثلاث صور. الأولى في بطاقة الرئيسية، والثلاث في مجموعة صور البرنامج. بدون صور نساء.',
           max: 3,
+          // ProgramsCollage: cell k of program i is <SiteImage :index="i * 3 + k"> (a scene).
+          fallback: { kind: 'temp', photos: (path) => [0, 1, 2].map((k) => tempPhotoUrl('', 'scene', itemIndex(path) * 3 + k)) },
         },
         {
           type: 'text',
@@ -290,6 +331,7 @@ export const sitePages: SitePage[] = [
     description: 'أجزاء الصفحة الرئيسية بترتيب ظهورها للزائر.',
     path: '/',
     blocks: [
+      { id: 'hero', section: 'about', label: 'الواجهة', note: 'الصورة المفرّغة أعلى الصفحة.', fields: ['hero_image'] },
       { id: 'about', section: 'about', label: 'من نحن', note: 'التعريف والصورة بجانبه.', fields: ['home_lead', 'home_image'] },
       { id: 'identity', section: 'identity', label: 'رؤيتنا ورسالتنا', note: 'تحت التعريف مباشرة.', fields: ['vision', 'mission'] },
       { id: 'values', section: 'values', label: 'قيمنا المؤسسية', note: 'الشريط الكحلي المرقّم.', fields: ['items'] },

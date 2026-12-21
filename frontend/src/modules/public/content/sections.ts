@@ -74,6 +74,8 @@ export interface SiteSections {
   about: {
     home_lead: string
     home_image: Asset
+    /** The cut-out photo in the home hero; null keeps the bundled one. */
+    hero_image: Asset
     page_title: string
     page_lead: string | null
     mission_image: Asset

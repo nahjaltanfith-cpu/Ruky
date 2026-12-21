@@ -29,6 +29,12 @@ const value = computed({
     props.container[props.field.key] = v
   },
 })
+// What the site shows while an image field is empty (see ImageFallback in schemas.ts).
+const fallback = computed(() =>
+  (props.field.type === 'image' || props.field.type === 'gallery') && props.field.fallback
+    ? { kind: props.field.fallback.kind, photos: props.field.fallback.photos(props.path) }
+    : undefined,
+)
 const textLength = computed(() => (typeof value.value === 'string' ? (value.value as string).length : 0))
 const max = computed(() => ('max' in props.field && (props.field.type === 'text' || props.field.type === 'textarea') ? props.field.max : 0))
 const iconImage = computed({
@@ -76,8 +82,8 @@ const iconImage = computed({
       :aria-invalid="!!error"
       :aria-describedby="describedby"
     />
-    <ImageField v-else-if="field.type === 'image'" :id="id" v-model="value" :invalid="!!error" />
-    <GalleryField v-else-if="field.type === 'gallery'" v-model="value" :max="field.max" :label="field.label" />
+    <ImageField v-else-if="field.type === 'image'" :id="id" v-model="value" :invalid="!!error" :fallback="fallback" />
+    <GalleryField v-else-if="field.type === 'gallery'" v-model="value" :max="field.max" :label="field.label" :fallback="fallback" />
     <IconField
       v-else-if="field.type === 'icon'"
       :id="id"
