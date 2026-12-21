@@ -49,6 +49,7 @@ export const nav: (NavLink & { children?: NavLink[] })[] = [
     ],
   },
   { label: 'التطوع', to: { name: 'volunteer' } },
+  { label: 'تواصل معنا', to: { name: 'contact' } },
 ]
 
 export const partnershipSteps = [

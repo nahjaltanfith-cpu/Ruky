@@ -5,7 +5,8 @@ import UiButton from '@/shared/components/ui/UiButton.vue'
 import PageHero from '../components/PageHero.vue'
 import SectionHeading from '../components/SectionHeading.vue'
 import { useContactForm } from '../composables/useContactForm'
-import { org, supportWays } from '../content/site'
+import { supportWays } from '../content/site'
+import { useOrgContact } from '../composables/useOrgContact'
 
 /**
  * Support page (user request): no bank transfer details. Visitors pick a way to support and leave
@@ -14,6 +15,7 @@ import { org, supportWays } from '../content/site'
  */
 const num = (i: number) => String(i + 1).padStart(2, '0')
 const { form, submit, sent, loading, error } = useContactForm()
+const { email: orgEmail, phone: orgPhone } = useOrgContact()
 
 const way = ref<string>(supportWays[0]!.title)
 const phone = ref('')
@@ -75,13 +77,13 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
           lead="اترك بياناتك وطريقة الدعم التي تناسبك، ويتواصل معك أحد أعضاء فريق الجمعية لترتيب التفاصيل."
         />
         <ul class="mt-8 space-y-4 border-t border-line pt-8">
-          <li class="flex items-start gap-3">
+          <li v-if="orgPhone" class="flex items-start gap-3">
             <Phone :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            <span dir="ltr">{{ org.phone }}</span>
+            <a :href="`tel:${orgPhone.replace(/[^+0-9]/g, '')}`" dir="ltr" class="hover:underline">{{ orgPhone }}</a>
           </li>
           <li class="flex items-start gap-3">
             <Mail :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            {{ org.email }}
+            <a :href="`mailto:${orgEmail}`" dir="ltr" class="hover:underline">{{ orgEmail }}</a>
           </li>
         </ul>
       </div>

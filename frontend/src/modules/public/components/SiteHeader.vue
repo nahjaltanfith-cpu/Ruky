@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { ArrowLeft, ChevronDown, Mail, X } from 'lucide-vue-next'
 import symbol from '@/assets/brand/symbol-reversed.svg'
 import { nav, org } from '../content/site'
+import { useOrgContact } from '../composables/useOrgContact'
 
 /**
  * Header (reference brand/references/0top/header/هيدر.png): one row with the lockup (official symbol +
@@ -18,7 +19,8 @@ watch(
 watch(open, (v) => document.documentElement.classList.toggle('overflow-hidden', v))
 
 /** No mailto: link while the address is still a "[...]" placeholder. */
-const mailHref = computed(() => (org.email.startsWith('[') ? undefined : `mailto:${org.email}`))
+const { email } = useOrgContact()
+const mailHref = computed(() => (email.value.startsWith('[') ? undefined : `mailto:${email.value}`))
 
 /** An item with sub-pages is "current" on any of them. */
 const inSection = (item: (typeof nav)[number]) => !!item.children?.some((c) => c.to.name === route.name)
@@ -97,7 +99,7 @@ const activeClass = '!font-bold !text-accent-text'
           :href="mailHref"
           class="hidden items-center gap-3 md:flex"
         >
-          <span dir="ltr" class="text-sm font-semibold text-ink">{{ org.email }}</span>
+          <span dir="ltr" class="text-sm font-semibold text-ink">{{ email }}</span>
           <Mail :size="20" :stroke-width="1.5" class="shrink-0 text-ink" aria-hidden="true" />
         </component>
 

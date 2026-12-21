@@ -5,7 +5,8 @@ import { CircleAlert, Mail, MapPin, Phone } from 'lucide-vue-next'
 import UiButton from '@/shared/components/ui/UiButton.vue'
 import PageHero from '../components/PageHero.vue'
 import { useContactForm } from '../composables/useContactForm'
-import { org, requestTypes } from '../content/site'
+import { requestTypes } from '../content/site'
+import { useOrgContact } from '../composables/useOrgContact'
 
 /**
  * Contact (reference 19-contact-73). Partnership, membership, volunteering and consultations come
@@ -14,6 +15,7 @@ import { org, requestTypes } from '../content/site'
  */
 const route = useRoute()
 const { form, submit, sent, loading, error } = useContactForm()
+const { email, phone, address } = useOrgContact()
 
 type RequestType = (typeof requestTypes)[number]['value']
 const isType = (v: unknown): v is RequestType => requestTypes.some((t) => t.value === v)
@@ -129,17 +131,17 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
       <div class="rounded-md bg-surface-2 p-8">
         <h2 class="text-xl font-bold">بيانات التواصل</h2>
         <ul class="mt-6 space-y-4">
-          <li class="flex items-start gap-3">
+          <li v-if="phone" class="flex items-start gap-3">
             <Phone :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            <span dir="ltr">{{ org.phone }}</span>
+            <a :href="`tel:${phone.replace(/[^+0-9]/g, '')}`" dir="ltr" class="hover:underline">{{ phone }}</a>
           </li>
           <li class="flex items-start gap-3">
             <Mail :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            {{ org.email }}
+            <a :href="`mailto:${email}`" dir="ltr" class="hover:underline">{{ email }}</a>
           </li>
-          <li class="flex items-start gap-3">
+          <li v-if="address" class="flex items-start gap-3">
             <MapPin :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
-            {{ org.address }}
+            {{ address }}
           </li>
         </ul>
         <p class="mt-8 border-t border-line pt-6 text-sm text-ink-muted">

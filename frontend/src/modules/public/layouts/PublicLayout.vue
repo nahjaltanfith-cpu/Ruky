@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import SiteHeader from '../components/SiteHeader.vue'
 import SiteFooter from '../components/SiteFooter.vue'
 import { useSiteSections } from '../stores/sections'
+import { useSiteSettingsStore } from '../stores/settings'
 import { installEditorBridge } from '../editing/bridge'
 
 /**
@@ -18,6 +19,11 @@ void store.load().then(() => {
   window.clearTimeout(timer)
 })
 onBeforeUnmount(() => window.clearTimeout(timer))
+
+// Contact details and social links from the dashboard's Settings; the page does not wait for them.
+void useSiteSettingsStore()
+  .load()
+  .catch(() => undefined)
 
 installEditorBridge(useRouter())
 </script>

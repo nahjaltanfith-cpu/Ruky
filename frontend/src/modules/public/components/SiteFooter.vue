@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { Instagram, Linkedin, Twitter, Youtube } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { Facebook, Instagram, Linkedin, Twitter, Youtube } from 'lucide-vue-next'
 import BrandLogo from '@/shared/components/brand/BrandLogo.vue'
-import { org, social } from '../content/site'
+import { org } from '../content/site'
+import { useOrgContact } from '../composables/useOrgContact'
 
-const socialIcons = { x: Twitter, linkedin: Linkedin, instagram: Instagram, youtube: Youtube }
+const socialIcons = { x: Twitter, linkedin: Linkedin, instagram: Instagram, youtube: Youtube, facebook: Facebook }
+const { phone, address, social } = useOrgContact()
 
 /** Footer (reference 20-footer-69): logo + statement, link columns, contact, legal row. */
 const columns = [
@@ -36,11 +39,8 @@ const columns = [
 ]
 const year = new Date().getFullYear()
 
-/** Address, phone and email are hidden until the association confirms them; set to true to show. */
-const showContact = false
-
-/** Social icons are hidden until the association supplies its account links; set to true to show. */
-const showSocial = false
+/** Phone and address show once they are set in the dashboard (Settings); social icons likewise. */
+const showContact = computed(() => !!(phone.value || address.value))
 
 /** Copyright row: hidden at the user's request; set to true to show it again. */
 const showLegal = false
@@ -55,13 +55,12 @@ const showLegal = false
         <BrandLogo variant="color" class="-mt-4 w-40" />
         <p class="mt-2 max-w-sm font-bold text-black">{{ org.tagline }}</p>
         <address v-if="showContact" class="mt-6 space-y-1 text-sm text-ink-muted not-italic">
-          <p>{{ org.address }}</p>
-          <p dir="ltr" class="text-end">{{ org.phone }}</p>
-          <p>{{ org.email }}</p>
+          <p v-if="address">{{ address }}</p>
+          <p v-if="phone" dir="ltr" class="text-end">{{ phone }}</p>
         </address>
         <!-- Social: square icons, the site's center-out hover. An account without a link shows inactive. -->
-        <ul v-if="showSocial" class="mt-6 flex gap-2" aria-label="حسابات التواصل الاجتماعي">
-          <li v-for="s in social" :key="s.network">
+        <ul v-if="social.length" class="mt-6 flex gap-2" aria-label="حسابات التواصل الاجتماعي">
+          <li v-for="s in social" :key="s.href">
             <a
               :href="s.href || undefined"
               :aria-label="s.label"

@@ -9,7 +9,7 @@ import { inEditor } from './editing/bridge'
  * route name here. Inside the dashboard's visual editor every page is open too, so editors can work on
  * pages before they go live.
  */
-const openPages = new Set<string>(['home'])
+const openPages = new Set<string>(['home', 'contact'])
 const allOpen = import.meta.env.DEV || inEditor
 
 type Lazy = () => Promise<unknown>
