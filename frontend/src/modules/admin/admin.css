@@ -97,6 +97,14 @@
   .adm .btn-primary:hover:not(:disabled) {
     background-color: var(--color-navy-2);
   }
+  /* The one coral action of a screen (login «دخول»). */
+  .adm .btn-accent {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .adm .btn-accent:hover:not(:disabled) {
+    background-color: var(--color-accent-hover);
+  }
   .adm .btn-outline {
     border-color: var(--color-line);
     background-color: var(--color-surface);
@@ -203,6 +211,14 @@
     margin-top: calc(var(--spacing) * 1.5);
     font-size: var(--text-sm);
     color: var(--color-danger);
+  }
+  /* On navy (theme-dark): inputs sit inset on the page navy, errors use the light coral (6.87 on navy);
+     the dark `danger` red would not be readable there. */
+  .adm.theme-dark .input {
+    background-color: var(--color-bg);
+  }
+  .adm.theme-dark .field-error {
+    color: var(--color-accent-text);
   }
 
   /* ---------------------------------------------------------------- status: a small dot beside the word */
