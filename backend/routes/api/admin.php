@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\SiteSectionKey;
 use App\Http\Controllers\Api\Admin\AuditLogController;
 use App\Http\Controllers\Api\Admin\CategoryController;
 use App\Http\Controllers\Api\Admin\ContactMessageController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Api\Admin\MediaController;
 use App\Http\Controllers\Api\Admin\PageController;
 use App\Http\Controllers\Api\Admin\PostController;
 use App\Http\Controllers\Api\Admin\SettingController;
+use App\Http\Controllers\Api\Admin\SiteSectionController;
 use App\Http\Controllers\Api\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +34,12 @@ Route::apiResource('users', UserController::class);
 
 Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
 Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
+// Editable parts of the public site (vision, values, programs, governance files...).
+Route::get('sections', [SiteSectionController::class, 'index'])->name('sections.index');
+Route::put('sections/{key}', [SiteSectionController::class, 'update'])
+    ->whereIn('key', SiteSectionKey::values())
+    ->name('sections.update');
 
 Route::apiResource('messages', ContactMessageController::class)
     ->parameters(['messages' => 'message'])

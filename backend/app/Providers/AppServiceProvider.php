@@ -70,7 +70,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('admin-api', static fn (Request $request): Limit => Limit::perMinute(300)
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
-        RateLimiter::for('uploads', static fn (Request $request): Limit => Limit::perMinute(30)
+        // Generous: one governance PDF uploads each of its pages as an image.
+        RateLimiter::for('uploads', static fn (Request $request): Limit => Limit::perMinute(120)
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
     }
 }

@@ -53,6 +53,11 @@ final class MediaUploadService
             throw ValidationException::withMessages(['file' => 'This file type is not allowed.']);
         }
 
+        if (str_starts_with($mime, 'image/') && (int) $file->getSize() > (int) config('cms.media.max_size_kb') * 1024) {
+            $mb = round((int) config('cms.media.max_size_kb') / 1024, 1);
+            throw ValidationException::withMessages(['file' => "The image may not be larger than {$mb} MB."]);
+        }
+
         [$width, $height] = $this->imageDimensions($file, $mime);
 
         $disk = (string) config('cms.media.disk');

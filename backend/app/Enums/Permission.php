@@ -33,6 +33,8 @@ enum Permission: string
     case MessagesView = 'messages.view';
     case MessagesDelete = 'messages.delete';
 
+    case ContentManage = 'content.manage';
+
     case SettingsManage = 'settings.manage';
     case UsersManage = 'users.manage';
     case AuditView = 'audit.view';

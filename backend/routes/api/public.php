@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Public\ContactMessageController;
 use App\Http\Controllers\Api\Public\PageController;
 use App\Http\Controllers\Api\Public\PostController;
 use App\Http\Controllers\Api\Public\SettingController;
+use App\Http\Controllers\Api\Public\SiteSectionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('cache.headers:public;max_age='.config('cms.public_http_max_age').';etag')->group(function (): void {
     Route::get('settings', SettingController::class)->name('settings');
+    Route::get('sections', SiteSectionController::class)->name('sections');
 
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('categories/{slug}', [CategoryController::class, 'show'])->name('categories.show');

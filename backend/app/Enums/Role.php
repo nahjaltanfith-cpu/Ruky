@@ -28,6 +28,7 @@ enum Role: string
                 Permission::CategoriesManage,
                 Permission::MediaView, Permission::MediaUpload, Permission::MediaDeleteAny,
                 Permission::MessagesView,
+                Permission::ContentManage,
             ],
             self::Author => [
                 Permission::PostsView, Permission::PostsCreate,

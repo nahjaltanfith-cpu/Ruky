@@ -27,7 +27,8 @@ final class StoreMediaRequest extends FormRequest
         return [
             'file' => [
                 'required', 'file',
-                'max:'.(int) config('cms.media.max_size_kb'),
+                // The larger (document) limit here; MediaUploadService applies the image limit.
+                'max:'.max((int) config('cms.media.max_size_kb'), (int) config('cms.media.max_document_kb')),
                 'mimetypes:'.implode(',', array_keys($types)),
             ],
             'alt_text' => ['nullable', 'string', 'max:255'],

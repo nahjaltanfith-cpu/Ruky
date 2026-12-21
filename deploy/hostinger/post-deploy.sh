@@ -15,6 +15,8 @@ fi
 php artisan migrate --force
 php artisan db:seed --class='Database\Seeders\RolesAndPermissionsSeeder' --force
 php artisan db:seed --class='Database\Seeders\SettingsSeeder' --force
+# Creates missing site sections only; content edited in the CMS is kept.
+php artisan db:seed --class='Database\Seeders\SiteSectionsSeeder' --force
 
 # API only (no Blade views): cache config, routes and events.
 php artisan optimize:clear
