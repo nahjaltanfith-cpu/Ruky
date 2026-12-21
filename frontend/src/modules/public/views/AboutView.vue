@@ -128,8 +128,9 @@ const chairman = computed(() => s.value.board.members[0])
         class="md:col-span-4"
         v-bind="ed('board', 'chairman_image')"
       />
-      <div class="md:col-span-7 md:col-start-6">
-        <Quote :size="32" :stroke-width="1.5" class="text-spark" aria-hidden="true" />
+      <!-- Centered on mobile, start-aligned beside the photo from md up (user request) -->
+      <div class="text-center md:col-span-7 md:col-start-6 md:text-start">
+        <Quote :size="32" :stroke-width="1.5" class="mx-auto text-spark md:mx-0" aria-hidden="true" />
         <h2 class="mt-4 text-2xl font-bold">كلمة رئيس مجلس الإدارة</h2>
         <p class="mt-6 font-heading text-xl leading-normal whitespace-pre-line" v-bind="ed('board', 'chairman_message')">{{ s.board.chairman_message }}</p>
         <template v-if="chairman">

@@ -22,7 +22,8 @@ const faqTitle = computed(() => v.value.faq_title.replace(' ', '\u00a0'))
   <section class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:items-start md:py-24">
     <div class="md:col-span-6">
       <div v-bind="ed('volunteer', 'areas_title')">
-        <SectionHeading :title="v.areas_title" nowrap />
+        <!-- Title centered on mobile, more room between its two lines so they don't touch (user request) -->
+        <SectionHeading :title="v.areas_title" nowrap center="mobile" roomy-mobile />
       </div>
       <ol class="mt-10 border-t border-line">
         <li v-for="(a, i) in v.areas" :key="i" class="flex gap-6 border-b border-line py-6" v-bind="ed('volunteer', `areas.${i}.title`)">
@@ -46,9 +47,10 @@ const faqTitle = computed(() => v.value.faq_title.replace(' ', '\u00a0'))
   <!-- Dark FAQ section (user request) -->
   <section class="theme-dark">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
-      <div class="md:col-span-4">
+      <!-- Title and button centered on mobile, start-aligned from md up (user request) -->
+      <div class="text-center md:col-span-4 md:text-start">
         <div v-bind="ed('volunteer', 'faq_title')">
-          <SectionHeading :title="faqTitle" />
+          <SectionHeading :title="faqTitle" center="mobile" />
         </div>
         <!-- White button on navy; hover: coral fills from the center outward (the site's button) -->
         <RouterLink

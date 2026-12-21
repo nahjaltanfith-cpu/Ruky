@@ -45,6 +45,14 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
+  /* Every button gets the hand cursor (Tailwind v4 resets it to default; user request).
+     :where keeps it at zero specificity, so a cursor-* utility still wins. */
+  :where(button, [role='button'], input[type='submit'], input[type='button'], summary) {
+    cursor: pointer;
+  }
+  :where(button, [role='button'], input[type='submit'], input[type='button']):disabled {
+    cursor: not-allowed;
+  }
 }
 
 @layer components {

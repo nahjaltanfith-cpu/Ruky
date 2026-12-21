@@ -57,7 +57,7 @@
   --color-blue: #2f80ed; /* hero floating-card icons + About vision/aim icons only (user request) */
   --color-overlay: #161616; /* About mission card: dark layer over the photo (user request) */
   --color-orange: #e8730c; /* About «رؤيتنا» / «هدفنا» titles only (user request). 3.05 on white: large text only */
-  --color-black: #000000; /* footer tagline only (user request: pure black) */
+  --color-black: #000000; /* footer tagline + board org-chart connectors only (user request: pure black) */
 
   /* Semantic roles: light (default) surfaces */
   --color-bg: #f6f1e7; /* ivory page */

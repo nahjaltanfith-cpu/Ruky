@@ -21,9 +21,10 @@ const programs = computed(() => store.sections.programs)
   <!-- How partnership works (reference 12-steps-58) -->
   <section class="border-t border-line bg-surface">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
-      <div class="md:col-span-5">
+      <!-- Centered on mobile, start-aligned from md up (user request) -->
+      <div class="text-center md:col-span-5 md:text-start">
         <div v-bind="ed('programs', 'partner_title')">
-          <SectionHeading :title="programs.partner_title" :lead="programs.partner_lead ?? undefined" />
+          <SectionHeading :title="programs.partner_title" :lead="programs.partner_lead ?? undefined" center="mobile" />
         </div>
         <!-- Our square button: navy, coral fills from the center on hover -->
         <RouterLink
@@ -35,7 +36,7 @@ const programs = computed(() => store.sections.programs)
         </RouterLink>
       </div>
       <ol class="space-y-8 md:col-span-6 md:col-start-7" v-bind="ed('programs', 'partner_steps')">
-        <li v-for="(s, i) in programs.partner_steps" :key="i" class="flex gap-6">
+        <li v-for="(s, i) in programs.partner_steps" :key="i" class="flex flex-col items-center gap-4 text-center md:flex-row md:items-start md:gap-6 md:text-start">
           <span class="flex size-12 shrink-0 items-center justify-center rounded-sm bg-navy font-heading text-lg font-bold text-ivory">{{ num(i) }}</span>
           <div>
             <h3 class="text-xl font-bold">{{ s.title }}</h3>

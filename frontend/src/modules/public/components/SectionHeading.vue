@@ -18,12 +18,16 @@ const props = withDefaults(
     lead?: string
     as?: 'h1' | 'h2' | 'h3'
     link?: { to: RouteLocationRaw; label: string }
-    /** Center the header (no link): for bands whose content below is a symmetric grid. */
-    center?: boolean
+    /** Center the header (no link): for bands whose content below is a symmetric grid.
+     *  'mobile': centered below md, start-aligned from md up (two-column bands; user request). */
+    center?: boolean | 'mobile'
     /** Keep the title on one line from 640px up (short titles only); a phone may wrap it. */
     nowrap?: boolean
+    /** Below md, roomier line spacing (60px lines on the 40px title): a wrapped title whose lines would
+     *  otherwise touch (Arabic descenders meet the next line's hamza). */
+    roomyMobile?: boolean
   }>(),
-  { as: 'h2', highlight: undefined, eyebrow: undefined, lead: undefined, link: undefined, center: false, nowrap: false },
+  { as: 'h2', highlight: undefined, eyebrow: undefined, lead: undefined, link: undefined, center: false, nowrap: false, roomyMobile: false },
 )
 
 const parts = computed(() => {
@@ -35,16 +39,26 @@ const parts = computed(() => {
 </script>
 
 <template>
-  <div :class="['flex flex-wrap items-end gap-6', center ? 'justify-center text-center' : 'justify-between']">
+  <div
+    :class="[
+      'flex flex-wrap items-end gap-6',
+      center === 'mobile' ? 'justify-center text-center md:justify-between md:text-start'
+      : center ? 'justify-center text-center' : 'justify-between',
+    ]"
+  >
     <div>
       <p v-if="eyebrow" class="mb-3 text-sm font-semibold text-accent-text">{{ eyebrow }}</p>
       <component
         :is="as"
-        :class="['font-heading text-3xl leading-tight font-extrabold md:text-4xl', nowrap && 'sm:whitespace-nowrap']"
+        :class="[
+          'font-heading text-3xl font-extrabold md:text-4xl md:leading-tight',
+          roomyMobile ? 'leading-15' : 'leading-tight',
+          nowrap && 'sm:whitespace-nowrap',
+        ]"
       >
         {{ parts.before }}<span v-if="parts.mark" class="text-spark">{{ parts.mark }}</span>{{ parts.after }}
       </component>
-      <p v-if="lead" :class="['mt-4 max-w-narrow text-lg text-ink-muted', center && 'mx-auto']">{{ lead }}</p>
+      <p v-if="lead" :class="['mt-4 max-w-narrow text-lg text-ink-muted', center === 'mobile' ? 'mx-auto md:mx-0' : center && 'mx-auto']">{{ lead }}</p>
       <slot />
     </div>
 

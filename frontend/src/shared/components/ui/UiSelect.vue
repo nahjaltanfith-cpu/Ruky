@@ -88,7 +88,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentDown))
       :aria-expanded="open"
       :aria-controls="listId"
       :class="[
-        'flex w-full cursor-pointer items-center justify-between gap-3 rounded-sm border text-start font-medium text-ink',
+        'flex w-full cursor-pointer items-center justify-between gap-3 border text-start font-medium text-ink',
         'transition-colors duration-(--duration) ease-brand hover:border-line-strong',
         open ? 'border-line-strong' : 'border-transparent',
         triggerClass,
@@ -110,7 +110,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentDown))
       ref="list"
       role="listbox"
       :aria-activedescendant="`${listId}-${activeIndex}`"
-      class="absolute inset-x-0 top-full z-30 mt-2 max-h-72 overflow-y-auto rounded-sm border border-line bg-surface py-2 shadow-1"
+      class="absolute inset-x-0 top-full z-30 mt-2 max-h-72 overflow-y-auto border border-line bg-surface py-2 shadow-1"
     >
       <li
         v-for="(option, index) in options"

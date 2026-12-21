@@ -25,12 +25,13 @@ const faq = [
   <!-- Request + FAQ (reference 18-faq-80), on a navy band (user request) -->
   <section class="theme-dark">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
-      <div class="md:col-span-5">
+      <!-- Title, text and button centered on mobile, start-aligned from md up; the FAQ stays as is (user request) -->
+      <div class="text-center md:col-span-5 md:text-start">
         <!-- Smaller title on one line (user request). Sized to the column: ~230-330px wide at 20-24px. -->
         <h2 class="font-heading text-xl leading-tight font-extrabold whitespace-nowrap sm:text-2xl md:text-xl lg:text-2xl">
           اطلب استشارة <span class="text-spark">لجهتك</span>
         </h2>
-        <p class="mt-4 max-w-narrow text-lg text-ink-muted">أخبرنا عن جهتك واحتياجها، ونعود إليك خلال أيام العمل.</p>
+        <p class="mx-auto mt-4 max-w-narrow text-lg text-ink-muted md:mx-0">أخبرنا عن جهتك واحتياجها، ونعود إليك خلال أيام العمل.</p>
         <!-- Our square button, white on navy (as in the support band): coral fills from the center on hover -->
         <RouterLink
           :to="{ name: 'contact', query: { type: 'consultation' } }"

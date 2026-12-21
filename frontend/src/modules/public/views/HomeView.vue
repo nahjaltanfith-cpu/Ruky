@@ -76,8 +76,8 @@ const onHover = 'transition-colors duration-300 ease-brand group-hover:text-whit
 
   <!-- 2. About (reference: "Personalized, Exceptional Care"): photo at the start (right), copy at the end (left).
        Two-tone title + lead, then vision and mission stacked (title, full text), then one button. -->
-  <section class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:items-center md:py-24">
-    <!-- Mobile: centered copy; md+: start-aligned beside the photo -->
+  <section class="mx-auto grid max-w-content gap-10 px-6 py-16 md:grid-cols-12 md:items-center md:gap-12 md:py-24">
+    <!-- Mobile: the photo first (landscape), then centered copy; md+: start-aligned copy beside a portrait photo -->
     <div class="text-center md:col-span-6 md:col-start-7 md:row-start-1 md:text-start">
       <SectionHeading
         class="max-md:justify-center"
@@ -108,8 +108,8 @@ const onHover = 'transition-colors duration-300 ease-brand group-hover:text-whit
       label="قاعة اجتماعات"
       kind="place"
       :index="0"
-      ratio="aspect-3/4"
-      class="md:col-span-5 md:col-start-1 md:row-start-1"
+      ratio="aspect-4/3 md:aspect-3/4"
+      class="order-first md:order-0 md:col-span-5 md:col-start-1 md:row-start-1"
       v-bind="ed('about', 'home_image')"
     />
   </section>

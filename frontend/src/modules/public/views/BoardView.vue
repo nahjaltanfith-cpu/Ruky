@@ -40,16 +40,17 @@ const narrowWidth: Record<number, string> = { 1: 'w-1/2', 2: 'w-full' }
 
   <!-- Board as an org-chart pyramid, no photos (user request): the chairman on a navy card at the top,
        thin connectors down to the rows of members. -->
-  <section class="mx-auto max-w-content px-6 py-16 md:py-24">
-    <div v-bind="ed('board', 'term_label')">
-      <SectionHeading :eyebrow="board.term_label ?? undefined" title="مجلس الإدارة" center />
-    </div>
+  <!-- Term label («الدورة الأولى») hidden and top padding halved (user request); term_label stays in the data. -->
+  <section class="mx-auto max-w-content px-6 pt-8 pb-16 md:pt-12 md:pb-24">
+    <SectionHeading title="مجلس الإدارة" center />
 
     <div class="mx-auto mt-12 max-w-narrow md:mt-16 lg:max-w-content" v-bind="ed('board', 'members')">
-      <div v-if="chairman" class="mx-auto w-1/2 px-2 sm:px-3 lg:w-1/4">
+      <div v-if="chairman" class="mx-auto w-full sm:w-1/2 sm:px-3 lg:w-1/4">
         <div class="theme-dark flex flex-col items-center p-5 text-center sm:p-6">
-          <span class="flex size-12 items-center justify-center border border-line" aria-hidden="true">
-            <UserRound :size="24" :stroke-width="1.5" class="text-spark" />
+          <!-- White icon tile on the navy chairman card, no border (user request); bg-white is not remapped by theme-dark.
+               Icon one step above the members' so the chairman stays first in the hierarchy. -->
+          <span class="flex size-16 items-center justify-center bg-white" aria-hidden="true">
+            <UserRound :size="40" :stroke-width="1.5" class="text-spark" />
           </span>
           <p class="mt-4 text-sm font-semibold text-ink-muted">{{ chairman.role }}</p>
           <p class="mt-1 font-bold">{{ chairman.name }}</p>
@@ -58,14 +59,14 @@ const narrowWidth: Record<number, string> = { 1: 'w-1/2', 2: 'w-full' }
 
       <!-- lg+: rows of four -->
       <template v-for="(row, r) in wide" :key="`w${r}`">
-        <span class="mx-auto hidden h-8 w-px bg-line-strong lg:block" aria-hidden="true" />
+        <span class="mx-auto hidden h-8 w-0.5 bg-black lg:block" aria-hidden="true" />
         <ul :class="['relative mx-auto hidden lg:grid', cols[row.length], wideWidth[row.length]]">
-          <span :class="['absolute top-0 h-px bg-line-strong', connector[row.length]]" aria-hidden="true" />
+          <span :class="['absolute top-0 h-0.5 bg-black', connector[row.length]]" aria-hidden="true" />
           <li v-for="m in row" :key="m.i" class="flex flex-col items-center px-3">
-            <span class="block h-6 w-px bg-line-strong" aria-hidden="true" />
-            <div class="flex w-full flex-1 flex-col items-center border border-line bg-surface p-5 text-center">
-              <span class="flex size-10 items-center justify-center border border-line" aria-hidden="true">
-                <UserRound :size="20" :stroke-width="1.5" class="text-ink-muted" />
+            <span class="block h-6 w-0.5 bg-black" aria-hidden="true" />
+            <div class="flex w-full flex-1 flex-col items-center border-3 border-navy bg-surface p-5 text-center">
+              <span class="flex size-12 items-center justify-center" aria-hidden="true">
+                <UserRound :size="32" :stroke-width="1.5" class="text-ink-muted" />
               </span>
               <p class="mt-3 text-sm font-semibold text-ink-muted">{{ m.role }}</p>
               <p class="mt-1 font-bold">{{ m.name }}</p>
@@ -74,16 +75,16 @@ const narrowWidth: Record<number, string> = { 1: 'w-1/2', 2: 'w-full' }
         </ul>
       </template>
 
-      <!-- Below lg: rows of two -->
+      <!-- sm to lg: rows of two -->
       <template v-for="(row, r) in narrow" :key="`n${r}`">
-        <span class="mx-auto block h-8 w-px bg-line-strong lg:hidden" aria-hidden="true" />
-        <ul :class="['relative mx-auto grid lg:hidden', cols[row.length], narrowWidth[row.length]]">
-          <span :class="['absolute top-0 h-px bg-line-strong', connector[row.length]]" aria-hidden="true" />
+        <span class="mx-auto hidden h-8 w-0.5 bg-black sm:block lg:hidden" aria-hidden="true" />
+        <ul :class="['relative mx-auto hidden sm:grid lg:hidden', cols[row.length], narrowWidth[row.length]]">
+          <span :class="['absolute top-0 h-0.5 bg-black', connector[row.length]]" aria-hidden="true" />
           <li v-for="m in row" :key="m.i" class="flex flex-col items-center px-2 sm:px-3">
-            <span class="block h-6 w-px bg-line-strong" aria-hidden="true" />
-            <div class="flex w-full flex-1 flex-col items-center border border-line bg-surface p-4 text-center sm:p-5">
-              <span class="flex size-10 items-center justify-center border border-line" aria-hidden="true">
-                <UserRound :size="20" :stroke-width="1.5" class="text-ink-muted" />
+            <span class="block h-6 w-0.5 bg-black" aria-hidden="true" />
+            <div class="flex w-full flex-1 flex-col items-center border-3 border-navy bg-surface p-4 text-center sm:p-5">
+              <span class="flex size-12 items-center justify-center" aria-hidden="true">
+                <UserRound :size="32" :stroke-width="1.5" class="text-ink-muted" />
               </span>
               <p class="mt-3 text-sm font-semibold text-ink-muted">{{ m.role }}</p>
               <p class="mt-1 font-bold">{{ m.name }}</p>
@@ -91,6 +92,20 @@ const narrowWidth: Record<number, string> = { 1: 'w-1/2', 2: 'w-full' }
           </li>
         </ul>
       </template>
+
+      <!-- Phone: one full-width card per row, joined by a vertical connector (user request: no cramped pairs) -->
+      <ul class="sm:hidden">
+        <li v-for="(m, i) in members" :key="i" class="flex flex-col items-center">
+          <span class="block h-6 w-0.5 bg-black" aria-hidden="true" />
+          <div class="flex w-full flex-col items-center border-3 border-navy bg-surface p-6 text-center">
+            <span class="flex size-12 items-center justify-center" aria-hidden="true">
+              <UserRound :size="32" :stroke-width="1.5" class="text-ink-muted" />
+            </span>
+            <p class="mt-3 text-sm font-semibold text-ink-muted">{{ m.role }}</p>
+            <p class="mt-1 font-bold">{{ m.name }}</p>
+          </div>
+        </li>
+      </ul>
     </div>
   </section>
 </template>

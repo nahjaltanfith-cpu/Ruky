@@ -44,18 +44,22 @@ async function send() {
 
 // Filled fields on the navy card (surface = navy-2 inside theme-dark); the placeholder carries the label.
 const input =
-  'w-full rounded-sm border bg-surface px-5 font-medium text-ink placeholder:text-ink placeholder:opacity-100 transition-colors duration-(--duration) hover:border-line-strong'
+  'w-full border bg-surface px-5 font-medium text-ink placeholder:text-ink placeholder:opacity-100 transition-colors duration-(--duration) hover:border-line-strong'
 const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-2 border-spark' : 'border-transparent']
 </script>
 
 <template>
-  <section class="mx-auto max-w-wide px-4 py-6 md:px-6 md:py-8">
-    <div class="theme-dark grid gap-3 rounded-md p-3 lg:grid-cols-2 lg:p-4">
+  <!-- Mobile: the navy card fills the screen edge to edge, no outer space or corners (user request) -->
+  <section class="mx-auto max-w-wide md:px-6 md:py-8">
+    <div class="theme-dark grid gap-3 p-3 lg:grid-cols-2 lg:p-4">
       <!-- Form (the start side: right in RTL) -->
       <div class="flex flex-col justify-center px-3 py-8 sm:px-8 lg:px-12 lg:py-12">
-        <BrandLogo variant="reversed" class="w-32" />
+        <!-- Mobile: no second logo under the header's, the card opens on the title (user request) -->
+        <div class="hidden md:block">
+          <BrandLogo variant="reversed" class="w-32" />
+        </div>
 
-        <h1 class="mt-10 font-heading text-3xl leading-tight font-extrabold md:text-4xl" v-bind="ed('contact', 'page_title')">
+        <h1 class="font-heading md:mt-10 text-3xl leading-tight font-extrabold md:text-4xl" v-bind="ed('contact', 'page_title')">
           {{ c.page_title }}
         </h1>
         <p class="mt-4 text-md text-ink-muted">
@@ -182,13 +186,13 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
       </div>
 
       <!-- Photo with the association's line (the other side) -->
-      <div class="relative min-h-120 overflow-hidden rounded-md lg:min-h-0">
+      <div class="relative min-h-120 overflow-hidden lg:min-h-0">
         <TempImage bare kind="place" label="مكتب جمعية رُقي" class="absolute inset-0" />
         <div class="absolute inset-0 bg-overlay/45" aria-hidden="true" />
 
         <RouterLink
           :to="{ name: 'home' }"
-          class="absolute start-5 top-5 inline-flex h-10 items-center gap-2 rounded-sm bg-navy px-4 text-sm font-medium text-ivory transition-colors duration-(--duration) hover:bg-navy-2 active:translate-y-px"
+          class="absolute start-5 top-5 inline-flex h-10 items-center gap-2 bg-navy px-4 text-sm font-medium text-ivory transition-colors duration-(--duration) hover:bg-navy-2 active:translate-y-px"
         >
           <ArrowRight :size="16" :stroke-width="1.5" aria-hidden="true" />
           الرئيسية
