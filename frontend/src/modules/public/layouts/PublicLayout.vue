@@ -31,7 +31,9 @@ installEditorBridge(useRouter())
 <template>
   <div class="flex min-h-dvh flex-col">
     <SiteHeader />
-    <main id="main" class="flex-1" :aria-busy="!show">
+    <!-- While the content loads, main fills the screen so the footer starts below the fold and does not
+         jump down when the page appears (layout shift, CLS) -->
+    <main id="main" :class="['flex-1', !show && 'min-h-dvh']" :aria-busy="!show">
       <RouterView v-if="show" />
     </main>
     <SiteFooter />

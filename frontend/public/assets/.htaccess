@@ -1,0 +1,5 @@
+# Built files under /assets have a content hash in their name: a new build gives new names,
+# so browsers may keep them for a year (Lighthouse: "use efficient cache lifetimes").
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

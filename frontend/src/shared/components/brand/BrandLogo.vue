@@ -9,5 +9,6 @@ const src = computed(() => (props.variant === 'reversed' ? logoReversed : logoCo
 </script>
 
 <template>
-  <img :src="src" alt="جمعية رُقي لتمكين رأس المال البشري" class="block h-auto min-w-30" />
+  <!-- width/height = the SVG's own size: the browser reserves the box before the file loads (no layout shift) -->
+  <img :src="src" alt="جمعية رُقي لتمكين رأس المال البشري" width="335" height="195" class="block h-auto min-w-30" />
 </template>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /_design
+
+Sitemap: https://rhc.org.sa/sitemap.xml
