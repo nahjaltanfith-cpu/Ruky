@@ -103,13 +103,31 @@ jobs:
             User ${{ secrets.HOSTINGER_SSH_USER }}
             IdentityFile ~/.ssh/id_ed25519
             StrictHostKeyChecking yes
+            # Give up on a dead connection fast instead of hanging ~2 min, and reuse one connection for
+            # every step (Hostinger slows down repeated new SSH connections from the same runner).
+            ConnectTimeout 20
+            ConnectionAttempts 3
+            ServerAliveInterval 15
+            ServerAliveCountMax 4
+            ControlMaster auto
+            ControlPath ~/.ssh/cm-%r@%h-%p
+            ControlPersist 15m
           CFG
 
       - name: Prepare server folders
+        # First connection: retried a few times (a refused or timed-out SSH is usually brief); it then
+        # stays open (ControlPersist) for the upload and migrate steps.
         run: |
-          ssh hostinger 'mkdir -p ~/ruky-app/storage/app/public/media ~/ruky-app/storage/app/private \
-            ~/ruky-app/storage/framework/cache/data ~/ruky-app/storage/framework/sessions \
-            ~/ruky-app/storage/framework/views ~/ruky-app/storage/logs ~/ruky-app/bootstrap/cache'
+          for attempt in 1 2 3 4 5; do
+            if ssh hostinger 'mkdir -p ~/ruky-app/storage/app/public/media ~/ruky-app/storage/app/private \
+              ~/ruky-app/storage/framework/cache/data ~/ruky-app/storage/framework/sessions \
+              ~/ruky-app/storage/framework/views ~/ruky-app/storage/logs ~/ruky-app/bootstrap/cache'; then
+              exit 0
+            fi
+            echo "SSH attempt $attempt failed, retrying in 30 s"
+            sleep 30
+          done
+          exit 1
 
       - name: Upload backend (~/ruky-app)
         run: |
@@ -130,4 +148,6 @@ jobs:
 
       - name: Clean up key
         if: always()
-        run: rm -f ~/.ssh/id_ed25519
+        run: |
+          ssh -O exit hostinger 2>/dev/null || true
+          rm -f ~/.ssh/id_ed25519
