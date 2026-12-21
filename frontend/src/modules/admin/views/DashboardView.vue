@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { ArrowLeft, PencilLine, RotateCw } from 'lucide-vue-next'
+import { ArrowLeft, Mail, PencilLine, RotateCw } from 'lucide-vue-next'
 import PageHead from '../components/PageHead.vue'
 import { sitePages } from '../content/schemas'
 import { timeAgo } from '../lib/format'
 import { useAuthStore } from '../stores/auth'
 import { useCmsSections } from '../stores/sections'
+import { useInbox } from '../composables/useInbox'
 
 /** Start screen: the site's pages, what each holds and when it was last changed. No stat cards. */
 const auth = useAuthStore()
 const store = useCmsSections()
+const { unread } = useInbox()
 onMounted(() => auth.can('content.manage') && store.load())
 
 const edited = (keys: string[]) => store.lastEdit([...new Set(keys)] as never)
@@ -20,6 +22,19 @@ const edited = (keys: string[]) => store.lastEdit([...new Set(keys)] as never)
     <PageHead title="لوحة التحكم" description="عدّل نصوص الموقع وصوره وملفاته. يظهر التعديل للزوار فور الحفظ.">
       <RouterLink v-if="auth.can('content.manage')" :to="{ name: 'admin.live' }" class="btn btn-primary"><PencilLine /> التعديل المرئي</RouterLink>
     </PageHead>
+
+    <RouterLink
+      v-if="auth.can('messages.view') && unread"
+      :to="{ name: 'admin.messages' }"
+      class="card mb-6 flex items-center gap-4 px-6 py-4 transition-colors duration-(--duration) ease-brand hover:bg-bg"
+    >
+      <Mail :size="20" :stroke-width="1.5" class="shrink-0 text-accent-text" aria-hidden="true" />
+      <p class="min-w-0 flex-1 font-semibold">
+        {{ unread === 1 ? 'رسالة جديدة' : `${unread} رسائل جديدة` }} من نموذج «تواصل معنا»
+      </p>
+      <span class="text-sm text-ink-muted">افتح الرسائل</span>
+      <ArrowLeft :size="20" :stroke-width="1.5" class="shrink-0 text-ink-muted" aria-hidden="true" />
+    </RouterLink>
 
     <template v-if="auth.can('content.manage')">
       <div v-if="store.error" class="card p-8 text-center" role="alert">

@@ -18,6 +18,7 @@ import {
 import BrandLogo from '@/shared/components/brand/BrandLogo.vue'
 import { useAuthStore } from '../stores/auth'
 import { adminNavigation } from '../navigation'
+import { useInbox } from '../composables/useInbox'
 import { sitePage, sitePages } from '../content/schemas'
 import ToastStack from '../components/ToastStack.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
@@ -33,6 +34,16 @@ const route = useRoute()
 
 onMounted(() => document.body.classList.add('adm'))
 onBeforeUnmount(() => document.body.classList.remove('adm'))
+
+/** Unread contact messages on «الرسائل», refreshed on every navigation (one small request). */
+const inbox = useInbox()
+watch(
+  () => route.fullPath,
+  () => {
+    if (auth.can('messages.view')) void inbox.refresh()
+  },
+  { immediate: true },
+)
 
 const pageIcons: Record<string, typeof House> = { home: House, about: Info, programs: BookOpen, services: Briefcase, governance: FolderOpen }
 const canContent = computed(() => auth.can('content.manage'))
@@ -138,6 +149,9 @@ const initial = computed(() => (auth.user?.name ?? '؟').trim().charAt(0))
               <RouterLink :to="{ name: item.route }" class="nav-item" :aria-current="route.name === item.route ? 'page' : undefined">
                 <component :is="item.icon" aria-hidden="true" />
                 <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+                <span v-if="item.route === 'admin.messages' && inbox.unread.value" class="num-badge h-6 min-w-6 px-1.5" :aria-label="`${inbox.unread.value} غير مقروءة`">
+                  {{ inbox.unread.value > 99 ? '99+' : inbox.unread.value }}
+                </span>
               </RouterLink>
             </li>
           </ul>

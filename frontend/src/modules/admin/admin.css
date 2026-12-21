@@ -9,12 +9,15 @@
  * Sizes are multiples of the 4px spacing token: calc(var(--spacing) * n).
  */
 
-.adm {
-  font-family: var(--font-body);
-  font-size: var(--text-md);
-  line-height: var(--leading-body);
-  color: var(--color-ink);
-  background-color: var(--color-bg);
+/* In the base layer, so utilities on an element that also has .adm (the drawer backdrop) still win. */
+@layer base {
+  .adm {
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    background-color: var(--color-bg);
+  }
 }
 
 @layer base {

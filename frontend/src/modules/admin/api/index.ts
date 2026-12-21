@@ -2,18 +2,12 @@ import { http } from '@/core/api/client'
 import { createResourceApi, cleanParams, type QueryParams } from '@/core/api/resource'
 import type { Paginated, ResourceResponse } from '@/core/types/api'
 import type {
-  AdminCategory,
   AdminMedia,
-  AdminPage,
-  AdminPost,
   AdminSection,
   AdminSetting,
   AdminUser,
   AuditLog,
-  CategoryPayload,
   ContactMessage,
-  PagePayload,
-  PostPayload,
   UserPayload,
 } from '../types'
 import type { SectionKey } from '@/modules/public/content/sections'
@@ -21,23 +15,7 @@ import type { SectionKey } from '@/modules/public/content/sections'
 /** Admin endpoints (/api/v1/admin). */
 const base = '/api/v1/admin'
 
-export const pagesApi = createResourceApi<AdminPage, PagePayload>(`${base}/pages`)
-export const postsApi = createResourceApi<AdminPost, PostPayload>(`${base}/posts`)
 export const usersApi = createResourceApi<AdminUser, UserPayload>(`${base}/users`)
-
-const categoryCrud = createResourceApi<AdminCategory, CategoryPayload>(`${base}/categories`)
-
-export const categoriesApi = {
-  get: categoryCrud.get,
-  create: categoryCrud.create,
-  update: categoryCrud.update,
-  remove: categoryCrud.remove,
-  /** Not paginated: categories are a small tree. */
-  async all(): Promise<AdminCategory[]> {
-    const { data } = await http.get<ResourceResponse<AdminCategory[]>>(`${base}/categories`)
-    return data.data
-  },
-}
 
 export const mediaApi = {
   async list(params?: QueryParams): Promise<Paginated<AdminMedia>> {

@@ -68,7 +68,7 @@ export function useUploads() {
 }
 
 /** The server answers in English; the dashboard explains in Arabic what to do. */
-function uploadError(e: unknown): string {
+export function uploadError(e: unknown): string {
   if (!(e instanceof ApiError)) return e instanceof Error && /[\u0600-\u06FF]/.test(e.message) ? e.message : 'تعذّر تجهيز الملف. حاول مرة أخرى.'
   if (e.kind !== 'validation') return defaultMessages[e.kind]
   const m = Object.values(e.errors)[0]?.[0] ?? ''

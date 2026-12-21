@@ -17,3 +17,10 @@ export function timeAgo(iso: string | null | undefined): string {
   }
   return 'الآن'
 }
+
+const full = new Intl.DateTimeFormat('ar-SA-u-nu-latn-ca-gregory', { dateStyle: 'medium', timeStyle: 'short' })
+
+/** «21 ديسمبر 2026، 3:40 م»: for a tooltip or a detail view next to timeAgo(). */
+export function fullDate(iso: string | null | undefined): string {
+  return iso ? full.format(new Date(iso)) : ''
+}

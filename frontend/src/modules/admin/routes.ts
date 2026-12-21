@@ -35,37 +35,6 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { permissions: ['content.manage'] },
       },
       {
-        path: 'posts',
-        name: 'admin.posts',
-        component: () => import('./views/posts/PostListView.vue'),
-        meta: { permissions: ['posts.view'] },
-      },
-      {
-        path: 'posts/new',
-        name: 'admin.posts.create',
-        component: () => import('./views/posts/PostEditView.vue'),
-        meta: { permissions: ['posts.create'] },
-      },
-      {
-        path: 'posts/:id(\\d+)',
-        name: 'admin.posts.edit',
-        component: () => import('./views/posts/PostEditView.vue'),
-        props: true,
-        meta: { permissions: ['posts.update.own', 'posts.update.any'] },
-      },
-      {
-        path: 'pages',
-        name: 'admin.pages',
-        component: () => import('./views/pages/PageListView.vue'),
-        meta: { permissions: ['pages.view'] },
-      },
-      {
-        path: 'categories',
-        name: 'admin.categories',
-        component: () => import('./views/categories/CategoryListView.vue'),
-        meta: { permissions: ['categories.manage'] },
-      },
-      {
         path: 'media',
         name: 'admin.media',
         component: () => import('./views/media/MediaLibraryView.vue'),
