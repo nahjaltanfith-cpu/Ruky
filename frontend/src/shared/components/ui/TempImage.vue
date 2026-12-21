@@ -5,8 +5,8 @@ import { computed } from 'vue'
  * Temporary stock photo (Unsplash) standing in for the association's own photos, so the layout can be
  * judged with real imagery. Replace with real photos before launch.
  * `ratio` is a Tailwind aspect class (aspect-video, aspect-square, aspect-3/4 ...).
- * `kind="person"` picks a portrait (board members), `kind="place"` a generic space with no people,
- * otherwise a training / workplace scene.
+ * No photo shows people (user rule: no women; offices and laptops instead). `kind="place"` picks a room,
+ * otherwise an office or desk scene; `kind="person"` is kept for old callers and uses the scenes.
  * The photo is picked from `index` when given (lists), otherwise from the label, so it stays stable.
  */
 const props = withDefaults(
@@ -22,30 +22,32 @@ const props = withDefaults(
   { ratio: 'aspect-4/3', tone: 'sand', kind: 'scene' },
 )
 
+/*
+ * User rule (2026-12-21): no photos of women. Until real photos of the association arrive, every
+ * placeholder is an office, a meeting room or a laptop on a desk, with no people at all; each one
+ * below was checked by eye. Order: room, laptop, laptop, ... so a program collage (3 in a row)
+ * gets one tall room and two desk shots.
+ */
 const scenes = [
-  '1522202176988-66273c2fd55f',
-  '1552664730-d307ca884978',
-  '1521737604893-d14cc237f11d',
-  '1556761175-5973dc0f32e7',
-  '1517245386807-bb43f82c33c4',
-  '1531482615713-2afd69097998',
-  '1542744173-8e7e53415bb0',
-  '1524178232363-1fb2b075b655',
-  '1600880292203-757bb62b4baf',
-  '1551836022-d5d88e9218df',
-  '1519389950473-47ba0277781c',
-  '1556761175-b413da4baf72',
-  '1515187029135-18ee286d815b',
-  '1543269865-cbf427effbad',
-]
-const people = [
-  '1560250097-0b93528c311a',
-  '1519085360753-af0119f7cbe7',
-  '1556157382-97eda2d62296',
-  '1500648767791-00dcc994a43e',
-  '1472099645785-5658abf4ff4e',
-  '1590086782957-93c06ef21604',
-  '1557862921-37829c790f19',
+  '1431540015161-0bf868a2d407', // conference room, long table
+  '1460925895917-afdab827c52f', // laptop with charts
+  '1496181133206-80ce9b88a853', // laptop on a wooden desk
+  '1462826303086-329426d1aef5', // long meeting room
+  '1497032628192-86f99bcd76bc', // desk from above: laptop, coffee, notebook
+  '1497215842964-222b430dc094', // desk with computer by the window
+  '1497215728101-856f4ea42174', // workspace with plants
+  '1498050108023-c5249f4df085', // laptop with code, white desk
+  '1499750310107-5fef28a66643', // laptop, coffee, phone on a wooden desk
+  '1497366216548-37526070297c', // office corridor
+  '1517694712202-14dd9538aa97', // laptop with code, plant
+  '1525547719571-a2d4ac8945e2', // laptop close-up
+  '1497366754035-f200968a6e72', // glass-walled office
+  '1593642632559-0c6d3fc62b89', // laptop and screen by the window
+  '1497366811353-6870744d04b2', // open meeting space
+  '1505409859467-3a796fd5798e', // lounge with sofas
+  '1517502884422-41eaead166d4', // meeting room with a view
+  '1524758631624-e2822e304c36', // lounge chairs
+  '1519710164239-da123dc03ef4', // quiet white room
 ]
 
 /** Generic spaces with no people (meeting room, office, workspace). */
@@ -53,8 +55,14 @@ const places = [
   '1497366811353-6870744d04b2',
   '1497215728101-856f4ea42174',
   '1497366216548-37526070297c',
-  '1499750310107-5fef28a66643',
+  '1517502884422-41eaead166d4',
+  '1431540015161-0bf868a2d407',
+  '1505409859467-3a796fd5798e',
+  '1497366754035-f200968a6e72',
 ]
+
+/** No portraits: `kind="person"` falls back to the same people-free scenes. */
+const people = scenes
 
 const src = computed(() => {
   const pool = props.kind === 'person' ? people : props.kind === 'place' ? places : scenes

@@ -20,7 +20,7 @@ usePageMeta(() => page.value?.meta)
     <div class="mt-8 h-40 rounded-md bg-surface-2" />
   </section>
   <template v-else-if="page">
-    <PageHero :title="page.title" :seed="131" />
+    <PageHero :title="page.title" />
     <article class="mx-auto max-w-narrow px-6 py-16 md:py-24">
       <SafeHtml :html="page.content" class="prose-ruqi" />
     </article>

@@ -85,7 +85,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
       <div class="mt-10 grid gap-8">
         <div v-for="item in aboutPillars" :key="item.title">
           <h3 class="text-xl font-bold">{{ item.title }}</h3>
-          <p class="mt-2 text-sm text-ink-muted">{{ item.text }}</p>
+          <p class="mt-2 text-lg font-medium text-ink">{{ item.text }}</p>
         </div>
       </div>
 
@@ -214,21 +214,34 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
     </div>
   </section>
 
-  <!-- 6. Programs (reference: photo-top feature cards), light: our section header, then three white cards (the first three programs; the rest are on the programs page).
-       Each card: photo on top, centered title, a short rule, the summary, one small button at the bottom. -->
+  <!-- 6. Programs (reference: photo-top feature cards), light: our section header, then the four programs:
+       three white cards in a row, and the fourth under them as one wide card (user request) whose photo
+       takes the width of one column. Each card: photo, centered title, a short rule, the summary, one small button. -->
   <!-- No bottom padding: the support band right after it brings its own top spacing. -->
   <section class="mx-auto max-w-content px-6 pt-16 md:pt-24">
     <SectionHeading title="برامجنا التدريبية" center />
 
     <ul class="mt-12 grid gap-6 lg:grid-cols-3">
-      <li v-for="(p, i) in programs.slice(0, 3)" :key="p.slug" class="flex flex-col border border-line bg-surface">
+      <li
+        v-for="(p, i) in programs"
+        :key="p.slug"
+        :class="[
+          'flex flex-col border border-line bg-surface',
+          i >= 3 && 'lg:col-span-3 lg:grid lg:grid-cols-3 lg:gap-6',
+        ]"
+      >
         <div class="aspect-4/3">
           <TempImage :label="p.image" kind="place" :index="i + 1" bare class="size-full" />
         </div>
-        <div class="flex grow flex-col items-center px-6 pt-6 pb-8 text-center">
+        <div
+          :class="[
+            'flex grow flex-col items-center px-6 pt-6 pb-8 text-center',
+            i >= 3 && 'lg:col-span-2 lg:justify-center lg:py-8',
+          ]"
+        >
           <h3 class="text-lg font-bold whitespace-nowrap">{{ p.title }}</h3>
           <hr class="my-5 w-12 border-line-strong" />
-          <p class="grow text-sm text-ink-muted">{{ p.summary }}</p>
+          <p :class="['text-sm text-ink-muted', i >= 3 ? 'max-w-narrow lg:grow-0' : 'grow']">{{ p.summary }}</p>
           <!-- Small navy button; hover: coral fills from the center outward -->
           <RouterLink
             :to="{ name: 'programs', hash: `#${p.slug}` }"

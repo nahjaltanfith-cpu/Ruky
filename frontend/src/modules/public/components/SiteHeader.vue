@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, Mail, X } from 'lucide-vue-next'
+import { ArrowLeft, ChevronDown, Mail, X } from 'lucide-vue-next'
 import symbol from '@/assets/brand/symbol-reversed.svg'
 import { nav, org } from '../content/site'
 
@@ -19,6 +19,9 @@ watch(open, (v) => document.documentElement.classList.toggle('overflow-hidden', 
 
 /** No mailto: link while the address is still a "[...]" placeholder. */
 const mailHref = computed(() => (org.email.startsWith('[') ? undefined : `mailto:${org.email}`))
+
+/** An item with sub-pages is "current" on any of them. */
+const inSection = (item: (typeof nav)[number]) => !!item.children?.some((c) => c.to.name === route.name)
 
 const linkClass =
   'py-2 font-medium text-ink hover:text-accent-text'
@@ -44,8 +47,39 @@ const activeClass = '!font-bold !text-accent-text'
       <!-- Nav -->
       <nav aria-label="القائمة الرئيسية" class="hidden xl:block">
         <ul class="flex items-center gap-8">
-          <li v-for="item in nav" :key="item.label">
+          <li v-for="item in nav" :key="item.label" :class="item.children && 'group relative'">
+            <!-- Item with sub-pages: the label (with a chevron) opens a small menu on hover / keyboard focus -->
+            <template v-if="item.children">
+              <RouterLink
+                :to="item.to"
+                :class="[linkClass, 'inline-flex items-center gap-1', inSection(item) && activeClass]"
+                aria-haspopup="true"
+              >
+                {{ item.label }}
+                <ChevronDown
+                  :size="16"
+                  :stroke-width="1.5"
+                  class="transition-transform duration-(--duration) ease-brand group-focus-within:rotate-180 group-hover:rotate-180"
+                  aria-hidden="true"
+                />
+              </RouterLink>
+              <div class="invisible absolute start-0 top-full z-50 pt-4 opacity-0 transition-opacity duration-(--duration) ease-brand group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <ul class="min-w-56 border border-line bg-surface py-2 shadow-1">
+                  <li v-for="c in item.children" :key="c.label">
+                    <RouterLink
+                      :to="c.to"
+                      class="flex items-center gap-3 px-4 py-2 font-medium text-ink transition-colors duration-(--duration) ease-brand hover:bg-bg hover:text-accent-text"
+                      :exact-active-class="activeClass"
+                    >
+                      <span class="size-1.5 bg-spark" aria-hidden="true" />
+                      {{ c.label }}
+                    </RouterLink>
+                  </li>
+                </ul>
+              </div>
+            </template>
             <RouterLink
+              v-else
               :to="item.to"
               :class="linkClass"
               :active-class="item.to.name === 'home' ? '' : activeClass"
@@ -124,6 +158,19 @@ const activeClass = '!font-bold !text-accent-text'
                   aria-hidden="true"
                 />
               </RouterLink>
+              <!-- Sub-pages, indented under their item -->
+              <ul v-if="item.children" class="-mt-2 pb-3 ps-10">
+                <li v-for="c in item.children" :key="c.label">
+                  <RouterLink
+                    :to="c.to"
+                    class="flex items-center gap-3 py-2 font-medium text-ink-muted transition-colors duration-(--duration) hover:text-accent-text"
+                    exact-active-class="!text-accent-text"
+                  >
+                    <span class="size-1.5 bg-spark" aria-hidden="true" />
+                    {{ c.label }}
+                  </RouterLink>
+                </li>
+              </ul>
             </li>
           </ul>
         </nav>

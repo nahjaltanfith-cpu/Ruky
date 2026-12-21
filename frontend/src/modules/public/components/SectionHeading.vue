@@ -20,8 +20,10 @@ const props = withDefaults(
     link?: { to: RouteLocationRaw; label: string }
     /** Center the header (no link): for bands whose content below is a symmetric grid. */
     center?: boolean
+    /** Keep the title on one line (short titles only). */
+    nowrap?: boolean
   }>(),
-  { as: 'h2', highlight: undefined, eyebrow: undefined, lead: undefined, link: undefined, center: false },
+  { as: 'h2', highlight: undefined, eyebrow: undefined, lead: undefined, link: undefined, center: false, nowrap: false },
 )
 
 const parts = computed(() => {
@@ -36,7 +38,10 @@ const parts = computed(() => {
   <div :class="['flex flex-wrap items-end gap-6', center ? 'justify-center text-center' : 'justify-between']">
     <div>
       <p v-if="eyebrow" class="mb-3 text-sm font-semibold text-accent-text">{{ eyebrow }}</p>
-      <component :is="as" class="font-heading text-3xl leading-tight font-extrabold md:text-4xl">
+      <component
+        :is="as"
+        :class="['font-heading text-3xl leading-tight font-extrabold md:text-4xl', nowrap && 'whitespace-nowrap']"
+      >
         {{ parts.before }}<span v-if="parts.mark" class="text-spark">{{ parts.mark }}</span>{{ parts.after }}
       </component>
       <p v-if="lead" :class="['mt-4 max-w-narrow text-lg text-ink-muted', center && 'mx-auto']">{{ lead }}</p>

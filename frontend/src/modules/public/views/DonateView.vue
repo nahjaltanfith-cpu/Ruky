@@ -1,84 +1,180 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Check, Copy } from 'lucide-vue-next'
+import { CircleAlert, Mail, Phone } from 'lucide-vue-next'
 import UiButton from '@/shared/components/ui/UiButton.vue'
 import PageHero from '../components/PageHero.vue'
 import SectionHeading from '../components/SectionHeading.vue'
-import { bank, supportWays } from '../content/site'
+import { useContactForm } from '../composables/useContactForm'
+import { org, supportWays } from '../content/site'
 
+/**
+ * Support page (user request): no bank transfer details. Visitors pick a way to support and leave
+ * their details; the team calls them back. Sent through the existing contact API: the support way
+ * goes in the subject, the phone number at the top of the message.
+ */
 const num = (i: number) => String(i + 1).padStart(2, '0')
-const copied = ref(false)
-async function copyIban() {
-  try {
-    await navigator.clipboard.writeText(bank.iban)
-    copied.value = true
-    setTimeout(() => (copied.value = false), 2000)
-  } catch {
-    copied.value = false
-  }
+const { form, submit, sent, loading, error } = useContactForm()
+
+const way = ref<string>(supportWays[0]!.title)
+const phone = ref('')
+
+/** A support tile preselects its way in the form and moves to it. */
+function pick(title: string) {
+  way.value = title
+  document.getElementById('support-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
+
+async function send() {
+  const body = form.message
+  form.subject = `الدعم والتبرع: ${way.value}`
+  if (phone.value.trim()) form.message = `رقم الجوال: ${phone.value.trim()}\n\n${body}`
+  await submit()
+  if (sent.value) phone.value = ''
+  else form.message = body
+}
+
+const input =
+  'mt-2 w-full rounded-sm border bg-surface px-4 transition-colors duration-(--duration) hover:border-ink'
+const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-2 border-danger' : 'border-line-strong']
 </script>
 
 <template>
   <PageHero
     title="ادعم رُقي"
     lead="دعمك يموّل برامج تدريب وتأهيل للكفاءات الوطنية. نُعلن أوجه الصرف في تقريرنا السنوي."
-    :seed="91"
   />
 
-  <!-- Ways to support: numbered tiles of unequal role -->
+  <!-- Ways to support: each tile preselects its way in the form below -->
   <section class="mx-auto max-w-content px-6 py-16 md:py-24">
     <SectionHeading eyebrow="طرق الدعم" title="اختر الطريقة التي تناسبك" />
     <ol class="mt-12 grid gap-6 md:grid-cols-3">
-      <li v-for="(w, i) in supportWays" :key="w.title" class="border-t-2 border-ink pt-6">
-        <span class="font-heading text-2xl font-extrabold text-accent-text">{{ num(i) }}</span>
-        <h3 class="mt-2 text-xl font-bold">{{ w.title }}</h3>
-        <p class="mt-2 text-ink-muted">{{ w.text }}</p>
+      <li v-for="(w, i) in supportWays" :key="w.title">
+        <button
+          type="button"
+          :class="[
+            'group block h-full w-full border-t-2 pt-6 text-start transition-colors duration-(--duration) ease-brand active:translate-y-px',
+            way === w.title ? 'border-accent' : 'border-ink hover:border-ink-muted',
+          ]"
+          :aria-pressed="way === w.title"
+          @click="pick(w.title)"
+        >
+          <span class="font-heading text-2xl font-extrabold text-accent-text">{{ num(i) }}</span>
+          <span class="mt-2 block text-xl font-bold">{{ w.title }}</span>
+          <span class="mt-2 block text-ink-muted">{{ w.text }}</span>
+        </button>
       </li>
     </ol>
   </section>
 
-  <!-- Bank transfer + contact -->
-  <section class="bg-surface-2">
+  <!-- Contact form: the team calls back to arrange the support -->
+  <section id="support-form" class="scroll-mt-32 bg-surface-2">
     <div class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">
-      <div class="rounded-md bg-surface p-8 md:col-span-7">
-        <h2 class="text-2xl font-bold">التحويل البنكي</h2>
-        <dl class="mt-8 divide-y divide-line border-y border-line">
-          <div class="grid gap-1 py-4 sm:grid-cols-3">
-            <dt class="text-ink-muted">البنك</dt>
-            <dd class="font-semibold sm:col-span-2">{{ bank.bankName }}</dd>
-          </div>
-          <div class="grid gap-1 py-4 sm:grid-cols-3">
-            <dt class="text-ink-muted">اسم الحساب</dt>
-            <dd class="font-semibold sm:col-span-2">{{ bank.accountName }}</dd>
-          </div>
-          <div class="grid gap-1 py-4 sm:grid-cols-3 sm:items-center">
-            <dt class="text-ink-muted">رقم الآيبان</dt>
-            <dd class="flex items-center justify-between gap-4 sm:col-span-2">
-              <span dir="ltr" class="font-semibold">{{ bank.iban }}</span>
-              <button
-                type="button"
-                class="inline-flex h-10 items-center gap-2 rounded-sm border border-line-strong px-3 text-sm transition-colors duration-(--duration) hover:bg-surface-2"
-                @click="copyIban"
-              >
-                <Check v-if="copied" :size="16" :stroke-width="1.5" aria-hidden="true" />
-                <Copy v-else :size="16" :stroke-width="1.5" aria-hidden="true" />
-                {{ copied ? 'تم النسخ' : 'نسخ' }}
-              </button>
-            </dd>
-          </div>
-        </dl>
-        <p class="mt-6 text-sm text-ink-muted">بعد التحويل، أرسل لنا صورة الإيصال لنصدر لك سند الاستلام.</p>
-      </div>
-      <div class="md:col-span-4 md:col-start-9">
+      <div class="md:col-span-4">
         <SectionHeading
-          title="دعم مؤسسي أو رعاية برنامج؟"
-          lead="تواصل معنا لنصمم معك شراكة واضحة الأهداف وتقارير الأثر."
+          title="تواصل معنا لترتيب دعمك"
+          lead="اترك بياناتك وطريقة الدعم التي تناسبك، ويتواصل معك أحد أعضاء فريق الجمعية لترتيب التفاصيل."
         />
-        <UiButton :to="{ name: 'contact', query: { type: 'support' } }" size="lg" class="mt-8">
-          تواصل لترتيب الدعم
-        </UiButton>
+        <ul class="mt-8 space-y-4 border-t border-line pt-8">
+          <li class="flex items-start gap-3">
+            <Phone :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
+            <span dir="ltr">{{ org.phone }}</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <Mail :size="20" :stroke-width="1.5" class="mt-1 shrink-0" aria-hidden="true" />
+            {{ org.email }}
+          </li>
+        </ul>
       </div>
+
+      <form class="bg-surface p-6 md:col-span-7 md:col-start-6 md:p-10" novalidate @submit.prevent="send">
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="d-way" class="block font-semibold">طريقة الدعم</label>
+            <select id="d-way" v-model="way" :class="[input, 'h-12 border-line-strong']">
+              <option v-for="w in supportWays" :key="w.title" :value="w.title">{{ w.title }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="d-name" class="block font-semibold">الاسم</label>
+            <input
+              id="d-name"
+              v-model="form.name"
+              name="name"
+              autocomplete="name"
+              required
+              maxlength="120"
+              :aria-invalid="!!error?.field('name')"
+              aria-describedby="d-name-error"
+              :class="[fieldClass('name'), 'h-12']"
+            />
+            <p v-if="error?.field('name')" id="d-name-error" class="mt-2 flex items-center gap-2 text-sm text-danger">
+              <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('name') }}
+            </p>
+          </div>
+          <div>
+            <label for="d-phone" class="block font-semibold">رقم الجوال <span class="font-normal text-ink-muted">(لنتصل بك)</span></label>
+            <input
+              id="d-phone"
+              v-model="phone"
+              type="tel"
+              dir="ltr"
+              name="phone"
+              autocomplete="tel"
+              maxlength="20"
+              :class="[input, 'h-12 border-line-strong text-end']"
+            />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="d-email" class="block font-semibold">البريد الإلكتروني</label>
+            <input
+              id="d-email"
+              v-model="form.email"
+              type="email"
+              dir="ltr"
+              name="email"
+              autocomplete="email"
+              required
+              maxlength="255"
+              :aria-invalid="!!error?.field('email')"
+              aria-describedby="d-email-error"
+              :class="[fieldClass('email'), 'h-12 text-end']"
+            />
+            <p v-if="error?.field('email')" id="d-email-error" class="mt-2 flex items-center gap-2 text-sm text-danger">
+              <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('email') }}
+            </p>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="d-message" class="block font-semibold">رسالتك</label>
+            <textarea
+              id="d-message"
+              v-model="form.message"
+              name="message"
+              rows="5"
+              required
+              minlength="10"
+              maxlength="5000"
+              placeholder="مثال: أرغب في تمويل مقاعد تدريبية، أو أود معرفة المزيد عن رعاية برنامج."
+              :aria-invalid="!!error?.field('message')"
+              aria-describedby="d-message-error"
+              :class="[fieldClass('message'), 'py-3']"
+            />
+            <p v-if="error?.field('message')" id="d-message-error" class="mt-2 flex items-center gap-2 text-sm text-danger">
+              <CircleAlert :size="16" :stroke-width="1.5" aria-hidden="true" />{{ error.field('message') }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Honeypot: hidden from people and assistive tech, bots fill it. -->
+        <input v-model="form.website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
+
+        <div class="mt-8 flex flex-wrap items-center gap-6">
+          <UiButton type="submit" size="lg" :disabled="loading" class="min-w-40">
+            {{ loading ? 'جارٍ الإرسال...' : 'أرسل طلب الدعم' }}
+          </UiButton>
+          <p v-if="sent" role="status" class="font-semibold text-success">وصلنا طلبك، وسيتواصل معك فريق الجمعية قريبًا.</p>
+          <p v-else-if="error && error.kind !== 'validation'" role="alert" class="text-danger">{{ error.message }}</p>
+        </div>
+      </form>
     </div>
   </section>
 </template>

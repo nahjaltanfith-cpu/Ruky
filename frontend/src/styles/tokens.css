@@ -53,8 +53,11 @@
   --color-white: #ffffff;
   --color-spark: #e6543d; /* brand coral: decoration, icons, headings >= 24px on navy. Never small text. */
   --color-mint: #2fb79a; /* charts and indicators only */
-  --color-violet: #7a5af8; /* hero floating-card icons only (user request) */
-  --color-blue: #2f80ed; /* hero floating-card icons only (user request) */
+  --color-violet: #7a5af8; /* hero floating-card icons + About vision/aim icons only (user request) */
+  --color-blue: #2f80ed; /* hero floating-card icons + About vision/aim icons only (user request) */
+  --color-overlay: #161616; /* About mission card: dark layer over the photo (user request) */
+  --color-orange: #e8730c; /* About «رؤيتنا» / «هدفنا» titles only (user request). 3.05 on white: large text only */
+  --color-black: #000000; /* footer tagline only (user request: pure black) */
 
   /* Semantic roles: light (default) surfaces */
   --color-bg: #f6f1e7; /* ivory page */

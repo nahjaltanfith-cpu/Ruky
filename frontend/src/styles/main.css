@@ -67,6 +67,11 @@
     color: transparent;
     -webkit-text-stroke: 1.5px var(--color-spark);
   }
+  /* Same, with a navy stroke (user request: volunteer areas). */
+  .text-outline-ink {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-ink);
+  }
 }
 
 /* Rich text from the CMS (posts, pages) */

@@ -42,6 +42,11 @@ export const publicRoutes: RouteRecordRaw[] = [
         component: page('governance', () => import('./views/GovernanceView.vue')),
       },
       {
+        path: 'governance/files',
+        name: 'governance-files',
+        component: page('governance-files', () => import('./views/GovernanceFilesView.vue')),
+      },
+      {
         path: 'volunteer',
         name: 'volunteer',
         component: page('volunteer', () => import('./views/VolunteerView.vue')),

@@ -42,7 +42,6 @@ const fieldClass = (name: string) => [input, error.value?.field(name) ? 'border-
   <PageHero
     title="تواصل معنا"
     lead="للاستفسارات، وطلبات الشراكة والعضوية والتطوع والاستشارات. اختر نوع الطلب ليصل إلى الفريق المختص."
-    :seed="101"
   />
 
   <section class="mx-auto grid max-w-content gap-12 px-6 py-16 md:grid-cols-12 md:py-24">

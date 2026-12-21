@@ -12,7 +12,17 @@ export const org = {
   phone: '+966 12 345 6789',
   email: 'info@rhc.org.sa',
   address: '[المدينة]، المملكة العربية السعودية',
-  licence: '[رقم الترخيص]',
+  /** Source: the NCNP licence certificate (public/docs/ruqi-licence.pdf). */
+  licence: '1000922500',
+  licenceDate: '30-11-2026',
+  licenceValidUntil: '30-11-2031',
+  supervisor: 'وزارة الموارد البشرية والتنمية الاجتماعية',
+}
+
+/** Public documents served from frontend/public/docs (only files the user cleared for publishing). */
+export const docs = {
+  licence: `${import.meta.env.BASE_URL}docs/ruqi-licence.pdf`,
+  bylaws: `${import.meta.env.BASE_URL}docs/ruqi-bylaws.pdf`,
 }
 
 /** Social accounts. Leave href empty until the association supplies the real link (the icon shows, inactive). */
@@ -59,20 +69,37 @@ export const paths = [
   },
 ]
 
-export const nav = [
+type NavLink = { label: string; to: { name: string } }
+/** `children` turns an item into a small menu (header) / sub-links (mobile menu). */
+export const nav: (NavLink & { children?: NavLink[] })[] = [
   { label: 'الرئيسية', to: { name: 'home' } },
   { label: 'من نحن', to: { name: 'about' } },
   { label: 'البرامج', to: { name: 'programs' } },
   { label: 'الاستشارات', to: { name: 'services' } },
-  { label: 'الحوكمة', to: { name: 'governance' } },
+  {
+    label: 'الحوكمة',
+    to: { name: 'governance' },
+    children: [
+      { label: 'اللائحة الأساسية', to: { name: 'governance' } },
+      { label: 'ملفات الحوكمة', to: { name: 'governance-files' } },
+    ],
+  },
   { label: 'التطوع', to: { name: 'volunteer' } },
-] as const
+]
 
 export const vision =
   'أن نكون الجمعية المهنية الرائدة والأثر الأبرز في تمكين رأس المال البشري وتطوير ممارسات الموارد البشرية المستدامة في القطاعات التنموية بالمملكة العربية السعودية.'
 
 export const mission =
   'تمكين وتأهيل الكفاءات الوطنية الشابة وممارسي الموارد البشرية من خلال تقديم وتنظيم ورعاية برامج التدريب على العمل وبرامج تدريبية وتطبيقية نوعية، مدعومة بأطر جدارات معتمدة، وحلول استشارية ومعرفية، وشراكات استراتيجية مع جهات التوظيف والاحتضان، بما يسهم في رفع كفاءة الأداء وتحقيق الملاءمة مع سوق العمل.'
+
+/** Shorter mission for the About card (user request): the PDF's own words, some clauses left out. */
+export const missionShort =
+  'تمكين وتأهيل الكفاءات الوطنية الشابة وممارسي الموارد البشرية من خلال برامج تدريبية وتطبيقية نوعية، وحلول استشارية ومعرفية، وشراكات استراتيجية مع جهات التوظيف، بما يسهم في تحقيق الملاءمة مع سوق العمل.'
+
+/** «هدفنا» on the About page: taken word for word from the first strategic goal in the PDF (not new copy). */
+export const aim =
+  'تهيئة الخريجين والباحثين عن عمل وتمكينهم من اكتساب المهارات التطبيقية والانتقال إلى سوق العمل.'
 
 export const values = [
   { title: 'الإتقان والجودة', text: 'الالتزام بأعلى المعايير المهنية والحوكمة المعتمدة.' },
@@ -190,25 +217,24 @@ export const partnershipSteps = [
   { title: 'ننفّذ ونقيس', text: 'نتابع المتدربين خلال البرنامج ونقيس الجاهزية في نهايته.' },
 ]
 
+/**
+ * Board, first term (4 years from 20/06/1448 AH). Names and roles only, as written in the NCNP board
+ * formation letter. Never add national ID numbers, and never publish that letter (user rule).
+ */
 export const board = [
-  { name: '[اسم رئيس المجلس]', role: 'رئيس مجلس الإدارة' },
-  { name: '[اسم نائب الرئيس]', role: 'نائب رئيس مجلس الإدارة' },
-  { name: '[اسم أمين الصندوق]', role: 'المشرف المالي' },
-  { name: '[اسم العضو]', role: 'عضو مجلس الإدارة' },
-  { name: '[اسم العضو]', role: 'عضو مجلس الإدارة' },
-]
-
-export const team = [
-  { name: '[اسم المدير التنفيذي]', role: 'المدير التنفيذي' },
-  { name: '[اسم الموظف]', role: 'مدير البرامج' },
-  { name: '[اسم الموظف]', role: 'مسؤول الشراكات' },
+  { name: 'عبدالرحمن محمد احمد الرفاعي', role: 'رئيس مجلس الإدارة' },
+  { name: 'سليمان عبدالرحمن سليمان ال الشيخ', role: 'نائب رئيس مجلس الإدارة' },
+  { name: 'عبدالرحمن سمير عمر باسهل', role: 'عضو مجلس الإدارة' },
+  { name: 'خالد بن عبدالفتاح بن عبدالحميد باي', role: 'عضو مجلس الإدارة' },
+  { name: 'أسامه يوسف غنام الحربي', role: 'عضو مجلس الإدارة' },
 ]
 
 export const chairmanMessage =
   '[كلمة رئيس مجلس الإدارة: فقرة قصيرة عن سبب تأسيس الجمعية وما تسعى إليه خلال السنوات القادمة.]'
 
-export const governanceDocs = [
-  { title: 'اللائحة الأساسية للجمعية', group: 'اللوائح' },
+export const governanceDocs: { title: string; group: string; href?: string }[] = [
+  { title: 'شهادة ترخيص الجمعية', group: 'الترخيص', href: docs.licence },
+  { title: 'اللائحة الأساسية للجمعية', group: 'اللوائح', href: docs.bylaws },
   { title: 'الهيكل التنظيمي', group: 'اللوائح' },
   { title: 'سياسة تعارض المصالح', group: 'السياسات' },
   { title: 'سياسة الإبلاغ عن المخالفات', group: 'السياسات' },
@@ -218,9 +244,9 @@ export const governanceDocs = [
 ]
 
 export const governanceFaq = [
-  { q: 'هل الجمعية مسجلة رسميًا؟', a: `نعم، الجمعية مسجلة لدى المركز الوطني لتنمية القطاع غير الربحي برقم ترخيص ${'[رقم الترخيص]'}.` },
+  { q: 'هل الجمعية مسجلة رسميًا؟', a: `نعم، الجمعية مسجلة لدى المركز الوطني لتنمية القطاع غير الربحي برقم ترخيص ${org.licence}، تحت إشراف ${org.supervisor}، والترخيص ساري حتى ${org.licenceValidUntil}.` },
   { q: 'كيف أطلع على القوائم المالية؟', a: 'تُنشر القوائم المالية المدققة في هذه الصفحة بعد اعتمادها من الجمعية العمومية.' },
-  { q: 'كيف أبلغ عن مخالفة؟', a: 'يمكنك التواصل معنا عبر صفحة التواصل واختيار نوع الطلب «بلاغ»، ونتعامل مع البلاغات بسرية.' },
+  { q: 'من يتولى إدارة الجمعية والإشراف عليها؟', a: `يدير الجمعية مجلس إدارة منتخب من الجمعية العمومية وفق اللائحة الأساسية، وتعمل تحت إشراف ${org.supervisor}.` },
 ]
 
 export const volunteerAreas = [

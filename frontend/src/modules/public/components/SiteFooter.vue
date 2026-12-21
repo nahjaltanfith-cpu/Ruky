@@ -12,7 +12,8 @@ const columns = [
     links: [
       { label: 'من نحن', to: { name: 'about' } },
       { label: 'مجلس الإدارة والفريق', to: { name: 'board' } },
-      { label: 'الحوكمة', to: { name: 'governance' } },
+      { label: 'اللائحة الأساسية', to: { name: 'governance' } },
+      { label: 'ملفات الحوكمة', to: { name: 'governance-files' } },
     ],
   },
   {
@@ -41,7 +42,7 @@ const showContact = false
 /** Social icons are hidden until the association supplies its account links; set to true to show. */
 const showSocial = false
 
-/** Copyright and licence row, hidden until the licence number is known; set to true to show. */
+/** Copyright row: hidden at the user's request; set to true to show it again. */
 const showLegal = false
 </script>
 
@@ -52,7 +53,7 @@ const showLegal = false
         <!-- The logo file carries its own safe space (~16% of its height on each side): pull it up so the
              visible mark lines up with the column headings, and keep the tagline close under it. -->
         <BrandLogo variant="color" class="-mt-4 w-40" />
-        <p class="mt-2 max-w-sm text-ink-muted">{{ org.tagline }}</p>
+        <p class="mt-2 max-w-sm font-bold text-black">{{ org.tagline }}</p>
         <address v-if="showContact" class="mt-6 space-y-1 text-sm text-ink-muted not-italic">
           <p>{{ org.address }}</p>
           <p dir="ltr" class="text-end">{{ org.phone }}</p>
@@ -101,7 +102,6 @@ const showLegal = false
         class="mx-auto flex max-w-content flex-col gap-2 px-6 py-6 text-sm text-ink-muted md:flex-row md:items-center md:justify-between"
       >
         <p>&copy; {{ year }} {{ org.name }}. جميع الحقوق محفوظة.</p>
-        <p>مسجلة لدى المركز الوطني لتنمية القطاع غير الربحي برقم {{ org.licence }}</p>
       </div>
     </div>
   </footer>
