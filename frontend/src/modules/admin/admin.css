@@ -1,0 +1,322 @@
+/*
+ * Dashboard theme. Every value comes from styles/tokens.css (Ruqi design system): ivory page, white
+ * surfaces, navy for the one primary action, sand for quiet fills, status colors for status only.
+ * Structure follows the sharah dashboard (sidebar by site page, one editing drawer, cards with borders and
+ * no shadows), restyled to the Ruqi identity.
+ *
+ * Scoped to .adm: the admin layout, the login and live-editor screens, and <body> while the dashboard is
+ * open (drawers, dialogs and toasts are teleported there). The public site never gets the class.
+ * Sizes are multiples of the 4px spacing token: calc(var(--spacing) * n).
+ */
+
+.adm {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  background-color: var(--color-bg);
+}
+
+@layer base {
+  .adm :is(button, [role='button'], [role='tab'], [role='switch'], summary, select, label[for],
+      input:is([type='checkbox'], [type='radio'], [type='file'])):not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+  .adm :is(button, select, input, textarea):disabled,
+  .adm [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  .adm :is(h1, h2, h3, h4) {
+    font-family: var(--font-heading);
+    line-height: var(--leading-heading);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- surfaces */
+  .adm .card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+  .adm .skeleton {
+    border-radius: var(--radius-sm);
+    background-color: var(--color-line);
+  }
+  .adm .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    padding-inline: calc(var(--spacing) * 2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: calc(var(--spacing) * 6);
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+  }
+
+  /* ---------------------------------------------------------------- buttons: 40px, 32px small */
+  .adm .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 10);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding-inline: calc(var(--spacing) * 4);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--duration);
+    transition-timing-function: var(--ease-brand);
+  }
+  .adm .btn:active:not(:disabled) {
+    translate: 0 1px;
+  }
+  .adm .btn:disabled {
+    opacity: 0.45;
+  }
+  .adm .btn svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+  }
+  .adm .btn-sm {
+    height: calc(var(--spacing) * 8);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .adm .btn-primary {
+    background-color: var(--color-navy);
+    color: var(--color-ivory);
+  }
+  .adm .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-navy-2);
+  }
+  .adm .btn-outline {
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .adm .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-ink-muted);
+  }
+  .adm .btn-ghost {
+    color: var(--color-ink);
+  }
+  .adm .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-bg);
+  }
+  .adm .btn-danger {
+    background-color: var(--color-danger);
+    color: var(--color-white);
+  }
+  .adm .btn-danger-text {
+    color: var(--color-danger);
+  }
+  .adm .btn-danger-text:hover:not(:disabled) {
+    border-color: var(--color-danger);
+  }
+  /* Square icon-only button: always has aria-label and title. */
+  .adm .btn-icon {
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    flex-shrink: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-ink-muted);
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--duration);
+    transition-timing-function: var(--ease-brand);
+  }
+  .adm .btn-icon svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .adm .btn-icon:hover:not(:disabled) {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+  }
+  .adm .btn-icon.is-danger:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    background-color: var(--color-surface);
+    color: var(--color-danger);
+  }
+  .adm .btn-icon:disabled {
+    opacity: 0.45;
+  }
+
+  /* ---------------------------------------------------------------- fields */
+  .adm .label {
+    display: block;
+    margin-bottom: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .adm .input {
+    display: block;
+    width: 100%;
+    height: calc(var(--spacing) * 10);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    padding-inline: calc(var(--spacing) * 3);
+    font-size: var(--text-md);
+    color: var(--color-ink);
+    transition: border-color var(--duration) var(--ease-brand);
+  }
+  .adm textarea.input {
+    height: auto;
+    min-height: calc(var(--spacing) * 20);
+    padding-block: calc(var(--spacing) * 2);
+    line-height: var(--leading-body);
+    resize: vertical;
+    field-sizing: content;
+  }
+  .adm .input:hover:not(:disabled, :focus) {
+    border-color: var(--color-ink);
+  }
+  .adm .input:focus {
+    border-color: var(--color-ink);
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+  .adm .input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  .adm .hint {
+    margin-top: calc(var(--spacing) * 1.5);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+  .adm .field-error {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    margin-top: calc(var(--spacing) * 1.5);
+    font-size: var(--text-sm);
+    color: var(--color-danger);
+  }
+
+  /* ---------------------------------------------------------------- status: a small dot beside the word */
+  .adm .status {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+  }
+  .adm .status::before {
+    content: '';
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-line-strong);
+  }
+  .adm .status-success {
+    color: var(--color-success);
+  }
+  .adm .status-success::before {
+    background-color: var(--color-success);
+  }
+  .adm .status-warning {
+    color: var(--color-warning);
+  }
+  .adm .status-warning::before {
+    background-color: var(--color-warning);
+  }
+
+  /* ---------------------------------------------------------------- segmented control */
+  .adm .seg {
+    display: inline-flex;
+    gap: 2px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    padding: 2px;
+  }
+  .adm .seg > button {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 7);
+    border-radius: calc(var(--radius-sm) - 2px);
+    padding-inline: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+  .adm .seg > button svg {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
+  .adm .seg > button[aria-pressed='true'] {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* ---------------------------------------------------------------- sidebar links */
+  .adm .nav-item {
+    display: flex;
+    width: 100%;
+    min-height: calc(var(--spacing) * 10);
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    border-radius: var(--radius-sm);
+    padding-inline: calc(var(--spacing) * 3);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    text-align: start;
+    transition-property: color, background-color;
+    transition-duration: var(--duration);
+    transition-timing-function: var(--ease-brand);
+  }
+  .adm .nav-item svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    flex-shrink: 0;
+  }
+  .adm .nav-item:hover {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+  }
+  .adm .nav-item[aria-current='page'] {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-weight: 600;
+    box-shadow: inset -3px 0 0 var(--color-spark);
+  }
+
+  /* ---------------------------------------------------------------- number badge (01, 02 …) */
+  .adm .num-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-navy);
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-ivory);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm *,
+  .adm *::before,
+  .adm *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

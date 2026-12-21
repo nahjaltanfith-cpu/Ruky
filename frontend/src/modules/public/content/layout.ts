@@ -37,4 +37,4 @@ export function programCell(index: number, count: number): { cell: string; wide:
 }
 
 /** Button targets from the CMS: a site path (/contact?type=program) or an https:// address. */
-export const isExternal = (link: string) => /^https:\/\//.test(link)
+export const isExternal = (link: string) => link.startsWith('https://')

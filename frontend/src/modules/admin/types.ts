@@ -24,9 +24,18 @@ export type Permission =
   | 'media.delete.any'
   | 'messages.view'
   | 'messages.delete'
+  | 'content.manage'
   | 'settings.manage'
   | 'users.manage'
   | 'audit.view'
+
+/** One editable part of the public site (backend: SiteSectionResource). */
+export interface AdminSection {
+  key: import('@/modules/public/content/sections').SectionKey
+  data: unknown
+  updated_by: Ref | null
+  updated_at: ISODateString | null
+}
 
 export interface AuthUser {
   id: number

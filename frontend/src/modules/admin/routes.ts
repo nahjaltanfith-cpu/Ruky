@@ -9,11 +9,31 @@ export const adminRoutes: RouteRecordRaw[] = [
     meta: { guestOnly: true },
   },
   {
+    // Visual editor: full screen (the site in a frame beside the editing panel), outside the sidebar layout.
+    path: '/admin/live',
+    name: 'admin.live',
+    component: () => import('./views/site/LiveEditView.vue'),
+    meta: { requiresAuth: true, permissions: ['content.manage'] },
+  },
+  {
     path: '/admin',
     component: () => import('./layouts/AdminLayout.vue'),
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'admin.dashboard', component: () => import('./views/DashboardView.vue') },
+      {
+        // Site pages (form mode): each page's parts in the order visitors see them.
+        path: 'site/:page',
+        name: 'admin.site',
+        component: () => import('./views/site/SitePageView.vue'),
+        meta: { permissions: ['content.manage'] },
+      },
+      {
+        path: 'site/governance/files',
+        name: 'admin.governance',
+        component: () => import('./views/site/GovernanceManagerView.vue'),
+        meta: { permissions: ['content.manage'] },
+      },
       {
         path: 'posts',
         name: 'admin.posts',

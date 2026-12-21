@@ -6,6 +6,7 @@ import type {
   AdminMedia,
   AdminPage,
   AdminPost,
+  AdminSection,
   AdminSetting,
   AdminUser,
   AuditLog,
@@ -15,6 +16,7 @@ import type {
   PostPayload,
   UserPayload,
 } from '../types'
+import type { SectionKey } from '@/modules/public/content/sections'
 
 /** Admin endpoints (/api/v1/admin). */
 const base = '/api/v1/admin'
@@ -51,6 +53,22 @@ export const mediaApi = {
     const { data } = await http.post<ResourceResponse<AdminMedia>>(`${base}/media`, body)
     return data.data
   },
+  /** Upload with progress (0 … 1) and cancel support; used by the CMS upload zones. */
+  async uploadWithProgress(
+    file: File,
+    options: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {},
+  ): Promise<AdminMedia> {
+    const body = new FormData()
+    body.append('file', file)
+    const { data } = await http.post<ResourceResponse<AdminMedia>>(`${base}/media`, body, {
+      signal: options.signal,
+      timeout: 0,
+      onUploadProgress: (e) => {
+        if (e.total) options.onProgress?.(e.loaded / e.total)
+      },
+    })
+    return data.data
+  },
   async updateAlt(id: number, altText: string | null): Promise<AdminMedia> {
     const { data } = await http.put<ResourceResponse<AdminMedia>>(`${base}/media/${id}`, {
       alt_text: altText,
@@ -59,6 +77,18 @@ export const mediaApi = {
   },
   async remove(id: number): Promise<void> {
     await http.delete(`${base}/media/${id}`)
+  },
+}
+
+/** Editable parts of the public site (backend: SiteSectionController). */
+export const sectionsApi = {
+  async all(): Promise<AdminSection[]> {
+    const { data } = await http.get<ResourceResponse<AdminSection[]>>(`${base}/sections`)
+    return data.data
+  },
+  async save(key: SectionKey, payload: unknown): Promise<AdminSection> {
+    const { data } = await http.put<ResourceResponse<AdminSection>>(`${base}/sections/${key}`, payload)
+    return data.data
   },
 }
 
