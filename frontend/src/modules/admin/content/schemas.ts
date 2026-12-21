@@ -31,7 +31,7 @@ export interface ImageFallback {
   photos: (path: string) => string[]
 }
 const fixed = (url: string): ImageFallback['photos'] => () => [url]
-/** The list index in a path such as items.2.images. */
+/** The list index in a path such as items.2.image. */
 const itemIndex = (path: string) => Number(path.split('.').at(-2) ?? 0)
 export type Field =
   | (Base & { type: 'text'; max: number; optional?: boolean })
@@ -95,6 +95,14 @@ export const sectionFields: Record<SectionKey, Field[]> = {
       label: 'صورة الواجهة',
       hint: 'الصورة المفرّغة في أعلى الرئيسية: PNG بخلفية شفافة، طولية. بدون صور نساء (قاعدة الموقع).',
       fallback: { kind: 'default', photos: fixed(heroPerson) },
+    },
+    {
+      type: 'image',
+      key: 'hero_bg_image',
+      label: 'خلفية الواجهة',
+      hint: 'الصورة العريضة خلف الواجهة، تحت طبقة كحلية. صورة قاعة أو مكتب بدون أشخاص.',
+      // HomeHero: <SiteImage label="قاعة تدريب" bare>
+      fallback: { kind: 'temp', photos: fixed(tempPhotoUrl('قاعة تدريب')) },
     },
     {
       type: 'image',
@@ -239,18 +247,17 @@ export const sectionFields: Record<SectionKey, Field[]> = {
           itemLabel: 'النقطة',
         },
         {
-          type: 'gallery',
-          key: 'images',
-          label: 'صور البرنامج',
-          hint: 'حتى ثلاث صور. الأولى في بطاقة الرئيسية، والثلاث في مجموعة صور البرنامج. بدون صور نساء.',
-          max: 3,
-          // ProgramsCollage: cell k of program i is <SiteImage :index="i * 3 + k"> (a scene).
-          fallback: { kind: 'temp', photos: (path) => [0, 1, 2].map((k) => tempPhotoUrl('', 'scene', itemIndex(path) * 3 + k)) },
+          type: 'image',
+          key: 'image',
+          label: 'صورة البرنامج',
+          hint: 'صورة واحدة تظهر في بطاقة البرنامج بالرئيسية وفي صفحة البرامج. بدون صور نساء.',
+          // HomeView and ProgramsCollage: <SiteImage kind="place" :index="i + 1"> for program i.
+          fallback: { kind: 'temp', photos: (path) => [tempPhotoUrl('', 'place', itemIndex(path) + 1)] },
         },
         {
           type: 'text',
           key: 'image_alt',
-          label: 'وصف الصور',
+          label: 'وصف الصورة',
           hint: 'جملة قصيرة تقرؤها برامج القراءة لمن لا يرى الصور.',
           max: 120,
           optional: true,
@@ -264,7 +271,7 @@ export const sectionFields: Record<SectionKey, Field[]> = {
         summary: '',
         points: [],
         tags: [],
-        images: [],
+        image: null,
         image_alt: null,
         cta_label: 'سجّل اهتمامك',
       }),
@@ -331,7 +338,7 @@ export const sitePages: SitePage[] = [
     description: 'أجزاء الصفحة الرئيسية بترتيب ظهورها للزائر.',
     path: '/',
     blocks: [
-      { id: 'hero', section: 'about', label: 'الواجهة', note: 'الصورة المفرّغة أعلى الصفحة.', fields: ['hero_image'] },
+      { id: 'hero', section: 'about', label: 'الواجهة', note: 'الصورة المفرّغة وخلفيتها أعلى الصفحة.', fields: ['hero_image', 'hero_bg_image'] },
       { id: 'about', section: 'about', label: 'من نحن', note: 'التعريف والصورة بجانبه.', fields: ['home_lead', 'home_image'] },
       { id: 'identity', section: 'identity', label: 'رؤيتنا ورسالتنا', note: 'تحت التعريف مباشرة.', fields: ['vision', 'mission'] },
       { id: 'values', section: 'values', label: 'قيمنا المؤسسية', note: 'الشريط الكحلي المرقّم.', fields: ['items'] },

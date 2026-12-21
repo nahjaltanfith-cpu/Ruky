@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Briefcase, GraduationCap, Target, UsersRound } from 'lucide-vue-next'
-import TempImage from '@/shared/components/ui/TempImage.vue'
+import SiteImage from './SiteImage.vue'
 import { useSiteSections } from '../stores/sections'
 import { assetUrl } from '../content/sections'
 import { ed } from '../editing/bridge'
@@ -59,7 +59,7 @@ const floatCards = computed(() => [
 <template>
   <section class="theme-dark relative overflow-hidden">
     <!-- Backdrop photo under a solid navy veil -->
-    <TempImage bare label="قاعة تدريب" class="absolute inset-0" />
+    <SiteImage :src="store.sections.about.hero_bg_image" label="قاعة تدريب" bare class="absolute inset-0" v-bind="ed('about', 'hero_bg_image')" />
     <div class="absolute inset-0 bg-navy/85" aria-hidden="true" />
 
     <!-- Slanted coral panel (desktop) -->

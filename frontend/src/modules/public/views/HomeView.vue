@@ -280,14 +280,14 @@ const onHover = 'transition-colors duration-300 ease-brand group-hover:text-whit
       >
         <div class="aspect-4/3">
           <SiteImage
-            :src="p.images[0]"
+            :src="p.image"
             :label="p.image_alt || p.title"
             :alt="p.image_alt || ''"
             kind="place"
             :index="i + 1"
             bare
             class="size-full"
-            v-bind="ed('programs', `items.${i}.images`)"
+            v-bind="ed('programs', `items.${i}.image`)"
           />
         </div>
         <div

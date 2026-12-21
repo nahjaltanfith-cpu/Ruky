@@ -37,7 +37,8 @@ export interface ProgramItem {
   summary: string
   points: string[]
   tags: string[]
-  images: string[]
+  /** One photo per program: the home card and the programs page. */
+  image: Asset
   image_alt: string | null
   cta_label: string
 }
@@ -76,6 +77,8 @@ export interface SiteSections {
     home_image: Asset
     /** The cut-out photo in the home hero; null keeps the bundled one. */
     hero_image: Asset
+    /** The room photo behind the hero; null keeps the temporary one. */
+    hero_bg_image: Asset
     page_title: string
     page_lead: string | null
     mission_image: Asset

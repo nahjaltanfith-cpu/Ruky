@@ -5,7 +5,7 @@ import { ed } from '../editing/bridge'
 
 /**
  * Programs, option A (user's reference: aircraft rows). One row per program across three columns:
- * a three-photo collage (one tall, two stacked), the text in the middle, the button on the far side.
+ * the program's photo, the text in the middle, the button on the far side.
  * The row order mirrors on every other program. Phone: collage, text, button stacked.
  */
 defineProps<{ programs: ProgramItem[] }>()
@@ -36,44 +36,21 @@ defineProps<{ programs: ProgramItem[] }>()
         i < programs.length - 1 && 'pb-12 md:pb-16',
       ]"
     >
-      <!-- Collage: tall photo + two stacked; mirrored on odd rows. From md up, collage, text and
-           button share one row (user request). -->
-      <div
+      <!-- The program's photo (one per program, set in the dashboard). From md up, photo, text and
+           button share one row (user request), mirrored on odd rows. -->
+      <SiteImage
+        :src="p.image"
+        :label="p.image_alt || p.title"
+        :alt="p.image_alt || ''"
+        kind="place"
+        :index="i + 1"
+        bare
+        v-bind="ed('programs', `items.${i}.image`)"
         :class="[
-          'grid h-80 grid-cols-5 grid-rows-2 gap-2 md:col-span-5 md:row-start-1 lg:col-span-4 lg:h-96',
+          'h-80 md:col-span-5 md:row-start-1 lg:col-span-4 lg:h-96',
           i % 2 === 0 ? 'md:col-start-1' : 'md:col-start-8 lg:col-start-9',
         ]"
-      >
-        <!-- Explicit cells: the tall photo always sits on the row's outer edge. The program's own photos
-             (up to three, from the CMS) fill the cells in order; placeholders fill the rest. -->
-        <SiteImage
-          :src="p.images[0]"
-          :label="p.image_alt || p.title"
-          :alt="p.image_alt || ''"
-          :index="i * 3"
-          bare
-          v-bind="ed('programs', `items.${i}.images`)"
-          :class="['col-span-3 row-span-2 row-start-1', i % 2 === 0 ? 'col-start-1' : 'col-start-3']"
-        />
-        <SiteImage
-          :src="p.images[1]"
-          :label="p.image_alt || p.title"
-          :alt="p.image_alt || ''"
-          :index="i * 3 + 1"
-          bare
-          v-bind="ed('programs', `items.${i}.images`)"
-          :class="['col-span-2 row-start-1', i % 2 === 0 ? 'col-start-4' : 'col-start-1']"
-        />
-        <SiteImage
-          :src="p.images[2]"
-          :label="p.image_alt || p.title"
-          :alt="p.image_alt || ''"
-          :index="i * 3 + 2"
-          bare
-          v-bind="ed('programs', `items.${i}.images`)"
-          :class="['col-span-2 row-start-2', i % 2 === 0 ? 'col-start-4' : 'col-start-1']"
-        />
-      </div>
+      />
 
       <!-- Every cell placed explicitly on row 1 (12 columns), mirrored on odd rows.
            md: collage 5 | text 5 | button 2.  lg+: collage 4 | text 6 | button 2, wide enough to keep
