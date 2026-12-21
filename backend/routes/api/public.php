@@ -15,9 +15,14 @@ use Illuminate\Support\Facades\Route;
 | Responses are cached server-side (PublicContentCache) and by browsers/CDNs.
 */
 
+// The editable site sections: the browser revalidates on every load (a cheap 304 via the ETag), so a change
+// saved in the dashboard shows at once, also in the editor's own browser. The server cache stays in front.
+Route::get('sections', SiteSectionController::class)
+    ->middleware('cache.headers:public;no_cache;etag')
+    ->name('sections');
+
 Route::middleware('cache.headers:public;max_age='.config('cms.public_http_max_age').';etag')->group(function (): void {
     Route::get('settings', SettingController::class)->name('settings');
-    Route::get('sections', SiteSectionController::class)->name('sections');
 
     Route::get('categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('categories/{slug}', [CategoryController::class, 'show'])->name('categories.show');

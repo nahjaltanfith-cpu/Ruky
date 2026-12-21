@@ -129,4 +129,13 @@ final class SiteSectionTest extends AdminTestCase
             ->assertJsonPath('data.values.items.0.title', 'الجودة')
             ->assertJsonMissingPath('data.values.updated_by');
     }
+
+    public function test_public_sections_are_revalidated_on_every_load(): void
+    {
+        // A saved change must show at once, also in the browser that loaded the site a moment ago.
+        $response = $this->get('/api/v1/public/sections')->assertOk();
+
+        $this->assertStringContainsString('no-cache', (string) $response->headers->get('Cache-Control'));
+        $this->assertNotEmpty($response->headers->get('ETag'));
+    }
 }
