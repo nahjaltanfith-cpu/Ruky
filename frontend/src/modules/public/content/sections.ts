@@ -1,0 +1,106 @@
+import shipped from './site-sections.json'
+
+/**
+ * The editable parts of the site (backend: App\Enums\SiteSectionKey). The CMS stores one JSON document per
+ * key; the site reads them from /api/v1/public/sections. `site-sections.json` is the text the site shipped
+ * with: the backend seeds it into the database, and the site falls back to it when the API cannot be reached.
+ * It must stay identical to backend/database/data/site-sections.json (checked by a unit test).
+ *
+ * Asset fields hold a site-relative path (/storage/media/... for uploads, /docs/... for shipped files),
+ * or null for "use the built-in picture".
+ */
+export type Asset = string | null
+
+export interface ValueItem {
+  title: string
+  text: string
+}
+export interface GoalItem {
+  title: string
+  text: string
+  icon: string | null
+  icon_image: Asset
+}
+export interface PathItem {
+  key: 'people' | 'orgs'
+  label: string
+  title: string
+  text: string
+  includes: string[]
+  cta_label: string
+  cta_link: string
+}
+export interface ProgramItem {
+  slug: string
+  title: string
+  audience: string | null
+  summary: string
+  points: string[]
+  tags: string[]
+  images: string[]
+  image_alt: string | null
+  cta_label: string
+}
+export interface ServiceItem {
+  title: string
+  text: string
+  tags: string[]
+  icon: string | null
+  icon_image: Asset
+}
+export interface GovFile {
+  id: string
+  title: string
+  href: string
+  pages: string[]
+  size: number | null
+}
+export interface GovFolder {
+  id: string
+  title: string
+  text: string | null
+  icon: string | null
+  coming_soon: boolean
+  files: GovFile[]
+}
+
+interface PageHead {
+  page_title: string
+  page_lead: string | null
+}
+
+export interface SiteSections {
+  identity: { vision: string; mission: string; mission_short: string; aim: string }
+  about: {
+    home_lead: string
+    home_image: Asset
+    page_title: string
+    page_lead: string | null
+    mission_image: Asset
+    values_lead: string | null
+    highlights: { value: string; label: string }[]
+  }
+  values: { items: ValueItem[] }
+  goals: { image: Asset; items: GoalItem[] }
+  paths: { items: PathItem[] }
+  programs: PageHead & { items: ProgramItem[] }
+  services: PageHead & { items: ServiceItem[] }
+  governance: PageHead & { folders: GovFolder[] }
+}
+
+export type SectionKey = keyof SiteSections
+
+export const sectionKeys = Object.keys(shipped) as SectionKey[]
+
+/** A fresh copy of the shipped text (callers may edit it). */
+export function shippedSections(): SiteSections {
+  return structuredClone(shipped) as SiteSections
+}
+
+/** Site-relative asset path → URL (respects the app's base path). */
+export function assetUrl(path: string): string {
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path}`
+}
+
+/** 01, 02, 03 … */
+export const num = (i: number) => String(i + 1).padStart(2, '0')

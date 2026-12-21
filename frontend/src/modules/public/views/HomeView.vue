@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { ArrowLeft, BadgeCheck, BookOpen, Briefcase, CircleCheckBig, GraduationCap, Lightbulb } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { ArrowLeft, CircleCheckBig } from 'lucide-vue-next'
 import type { RouteLocationRaw } from 'vue-router'
-import TempImage from '@/shared/components/ui/TempImage.vue'
 import goalPhoto from '@/assets/goal/goal.webp'
 import SectionHeading from '../components/SectionHeading.vue'
 import DonateBand from '../components/DonateBand.vue'
 import HomeHero from '../components/HomeHero.vue'
-import {
-  goals,
-  mission,
-  partnershipSteps,
-  paths,
-  programs,
-  services,
-  values,
-  vision,
-} from '../content/site'
+import SiteImage from '../components/SiteImage.vue'
+import SiteIcon from '../components/SiteIcon.vue'
+import { num } from '../content/sections'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
+import { partnershipSteps } from '../content/site'
+import { valueColumns, programCell, isExternal } from '../content/layout'
+
+const store = useSiteSections()
+const s = computed(() => store.sections)
 
 /** About section: vision first, then mission, both in full. */
-const aboutPillars = [
-  { title: 'رؤيتنا', text: vision },
-  { title: 'رسالتنا', text: mission },
-]
+const aboutPillars = computed(() => [
+  { title: 'رؤيتنا', text: s.value.identity.vision, field: 'vision' },
+  { title: 'رسالتنا', text: s.value.identity.mission, field: 'mission' },
+])
 
 /**
  * Strategic goals as tiles over a photo. The first tile is coral, the last navy, the rest white.
@@ -47,24 +47,28 @@ const tileTones = {
     text: 'text-ink-muted',
   },
 }
-const goalMeta: { icon: typeof ArrowLeft; to: RouteLocationRaw }[] = [
-  { icon: GraduationCap, to: { name: 'programs' } },
-  { icon: BadgeCheck, to: { name: 'programs' } },
-  { icon: Briefcase, to: { name: 'services' } },
-  { icon: Lightbulb, to: { name: 'about' } },
-  { icon: BookOpen, to: { name: 'about' } },
+/** Where each of the five goal tiles leads (by position; the CMS edits title, icon and text). */
+const goalLinks: RouteLocationRaw[] = [
+  { name: 'programs' },
+  { name: 'programs' },
+  { name: 'services' },
+  { name: 'about' },
+  { name: 'about' },
 ]
-const goalTiles = goals.map((g, i) => ({
-  ...g,
-  ...goalMeta[i]!,
-  tone: tileTones[i === 0 ? 'accent' : i === goals.length - 1 ? 'navy' : 'light'],
-}))
+const goalTiles = computed(() =>
+  s.value.goals.items.map((g, i, all) => ({
+    ...g,
+    to: goalLinks[i] ?? { name: 'about' },
+    tone: tileTones[i === 0 ? 'accent' : i === all.length - 1 ? 'navy' : 'light'],
+  })),
+)
+const valueCols = computed(() => valueColumns(s.value.values.items.length))
+const programCount = computed(() => s.value.programs.items.length)
+
 /** Home section 7 (services + partnership) is hidden on request; set to true to show it again. */
 const showOrgServices = false
 
 const onHover = 'transition-colors duration-300 ease-brand group-hover:text-white group-focus-visible:text-white'
-
-const num = (i: number) => String(i + 1).padStart(2, '0')
 </script>
 
 <template>
@@ -79,13 +83,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
       <SectionHeading
         class="max-md:justify-center"
         title="من نحن"
-        lead="جمعية رُقي لتمكين رأس المال البشري: نؤهّل الكفاءات الوطنية الشابة وممارسي الموارد البشرية بمهارات سوق العمل، مهارةً بعد مهارة."
+        :lead="s.about.home_lead"
+        v-bind="ed('about', 'home_lead')"
       />
 
       <div class="mt-10 grid gap-8">
         <div v-for="item in aboutPillars" :key="item.title">
           <h3 class="text-xl font-bold">{{ item.title }}</h3>
-          <p class="mt-2 text-lg font-medium text-ink">{{ item.text }}</p>
+          <p class="mt-2 text-lg font-medium text-ink" v-bind="ed('identity', item.field)">{{ item.text }}</p>
         </div>
       </div>
 
@@ -99,27 +104,45 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
       </RouterLink>
     </div>
 
-    <TempImage label="قاعة اجتماعات" kind="place" :index="0" ratio="aspect-3/4" class="md:col-span-5 md:col-start-1 md:row-start-1" />
+    <SiteImage
+      :src="s.about.home_image"
+      label="قاعة اجتماعات"
+      kind="place"
+      :index="0"
+      ratio="aspect-3/4"
+      class="md:col-span-5 md:col-start-1 md:row-start-1"
+      v-bind="ed('about', 'home_image')"
+    />
   </section>
 
   <!-- 3. Values (reference: "How booking works"): dark band, centered two-tone title,
-       then five columns split by thin lines: outlined coral number, title, short text. -->
+       then columns split by thin lines: outlined coral number, title, short text.
+       The CMS may add values: up to five share one row; more wrap into balanced rows (6 = 3 + 3,
+       7 = 4 + 3, 8 = 4 + 4), and a shorter last row is centered. -->
   <section class="theme-dark">
     <div class="mx-auto max-w-content px-6 py-16 md:py-24">
       <SectionHeading title="قيمنا المؤسسية" center />
 
-      <ol class="mt-12 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5 md:mt-16">
+      <ol class="mt-12 flex flex-wrap justify-center gap-y-10 md:mt-16">
         <!-- Phone: centered, a top rule between items; sm+: start-aligned columns split by side rules -->
         <li
-          v-for="(value, i) in values"
-          :key="value.title"
-          class="border-t border-line pt-8 text-center sm:border-t-0 sm:border-s sm:ps-6 sm:pe-4 sm:pt-0 sm:text-start"
+          v-for="(value, i) in s.values.items"
+          :key="i"
+          :class="[
+            'w-full border-t border-line pt-8 text-center sm:w-1/2 sm:border-t-0 sm:border-s sm:ps-6 sm:pe-4 sm:pt-0 sm:text-start',
+            valueCols.width,
+          ]"
         >
           <span class="text-outline block font-heading text-5xl leading-none font-extrabold" aria-hidden="true">
             {{ num(i) }}
           </span>
-          <h3 class="mt-8 text-xl font-bold whitespace-nowrap lg:text-lg xl:text-xl">{{ value.title }}</h3>
-          <p class="mt-3 text-sm text-ink-muted">{{ value.text }}</p>
+          <h3
+            :class="['mt-8 text-xl font-bold', valueCols.cols >= 5 && 'whitespace-nowrap lg:text-lg xl:text-xl']"
+            v-bind="ed('values', `items.${i}.title`)"
+          >
+            {{ value.title }}
+          </h3>
+          <p class="mt-3 text-sm text-ink-muted" v-bind="ed('values', `items.${i}.text`)">{{ value.text }}</p>
         </li>
       </ol>
     </div>
@@ -132,15 +155,26 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
 
     <div class="relative mt-12">
       <!-- Goals photo (supplied by the user): behind the start column on lg+, a banner above the tiles below -->
-      <img
-        :src="goalPhoto"
-        alt=""
-        class="absolute inset-y-0 start-0 hidden h-full w-1/2 object-cover lg:block"
+      <SiteImage
+        :src="s.goals.image"
+        :fallback="goalPhoto"
+        label="فريق عمل حول طاولة"
+        bare
+        class="absolute inset-y-0 start-0 hidden h-full w-1/2 lg:block"
+        v-bind="ed('goals', 'image')"
       />
-      <img :src="goalPhoto" alt="فريق عمل حول طاولة" class="mb-2 aspect-video w-full object-cover lg:hidden" />
+      <SiteImage
+        :src="s.goals.image"
+        :fallback="goalPhoto"
+        label="فريق عمل حول طاولة"
+        alt="فريق عمل حول طاولة"
+        ratio="aspect-video"
+        class="mb-2 w-full lg:hidden"
+        v-bind="ed('goals', 'image')"
+      />
 
       <ul class="relative grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <template v-for="(goal, i) in goalTiles" :key="goal.title">
+        <template v-for="(goal, i) in goalTiles" :key="i">
           <!-- Window onto the photo, with a quiet nod to Vision 2030 -->
           <li v-if="i === 3" class="hidden items-end p-8 lg:flex" aria-hidden="true">
             <span class="font-heading text-5xl leading-none font-extrabold text-white">2030</span>
@@ -154,11 +188,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
               ]"
             >
               <span :class="['fill-center absolute inset-0', goal.tone.fill]" aria-hidden="true" />
-              <span :class="['relative inline-flex size-12 items-center justify-center rounded-full', goal.tone.icon]">
-                <component :is="goal.icon" :size="24" :stroke-width="1.5" aria-hidden="true" />
+              <span
+                :class="['relative inline-flex size-12 items-center justify-center rounded-full', goal.tone.icon]"
+                v-bind="ed('goals', `items.${i}.icon`)"
+              >
+                <SiteIcon :name="goal.icon" :image="goal.icon_image" />
               </span>
-              <h3 :class="['relative mt-6 text-xl font-bold', onHover]">{{ goal.title }}</h3>
-              <p :class="['relative mt-3 grow text-sm', goal.tone.text, onHover]">{{ goal.text }}</p>
+              <h3 :class="['relative mt-6 text-xl font-bold', onHover]" v-bind="ed('goals', `items.${i}.title`)">
+                {{ goal.title }}
+              </h3>
+              <p :class="['relative mt-3 grow text-sm', goal.tone.text, onHover]" v-bind="ed('goals', `items.${i}.text`)">
+                {{ goal.text }}
+              </p>
               <span :class="['relative mt-6 inline-flex items-center gap-2 text-sm font-bold', onHover]">
                 المزيد
                 <ArrowLeft :size="16" :stroke-width="1.5" aria-hidden="true" />
@@ -181,19 +222,24 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
            buttons) starts on the same line in both, whatever the text length above it. -->
       <div class="mt-12 grid gap-6 md:mt-16 md:grid-cols-2 md:gap-y-0">
         <article
-          v-for="path in paths"
+          v-for="(path, pi) in s.paths.items"
           :key="path.key"
           class="flex flex-col border border-white p-8 md:row-span-6 md:grid md:grid-rows-subgrid md:gap-y-0 md:p-10"
         >
-          <h3 class="text-2xl font-bold">{{ path.label }}</h3>
+          <h3 class="text-2xl font-bold" v-bind="ed('paths', `items.${pi}.label`)">{{ path.label }}</h3>
 
           <hr class="my-8 border-line" />
 
-          <p class="text-ink-muted">{{ path.text }}</p>
+          <p class="text-ink-muted" v-bind="ed('paths', `items.${pi}.text`)">{{ path.text }}</p>
 
           <p class="mt-10 font-heading text-lg font-bold text-ink-muted">ما يشمله المسار:</p>
           <ul class="mt-6 space-y-4">
-            <li v-for="item in path.includes" :key="item" class="flex items-center gap-3">
+            <li
+              v-for="(item, ii) in path.includes"
+              :key="ii"
+              class="flex items-center gap-3"
+              v-bind="ed('paths', `items.${pi}.includes.${ii}`)"
+            >
               <CircleCheckBig :size="24" :stroke-width="1.5" class="shrink-0 text-spark" aria-hidden="true" />
               {{ item }}
             </li>
@@ -201,47 +247,63 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
 
           <div class="mt-10 flex flex-col justify-end">
             <!-- White button, full width; hover: coral fills from the center outward -->
-            <RouterLink
-              :to="path.primary.to"
+            <component
+              :is="isExternal(path.cta_link) ? 'a' : 'RouterLink'"
+              v-bind="isExternal(path.cta_link) ? { href: path.cta_link, rel: 'noopener' } : { to: path.cta_link }"
               class="group relative flex h-14 items-center justify-center gap-3 overflow-hidden bg-white px-8 font-bold text-navy transition-colors duration-300 ease-brand hover:text-white focus-visible:text-white active:translate-y-px"
             >
               <span class="fill-center absolute inset-0 bg-accent" aria-hidden="true" />
-              <span class="relative">{{ path.primary.label }}</span>
-            </RouterLink>
+              <span class="relative" v-bind="ed('paths', `items.${pi}.cta_label`)">{{ path.cta_label }}</span>
+            </component>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 6. Programs (reference: photo-top feature cards), light: our section header, then the four programs:
-       three white cards in a row, and the fourth under them as one wide card (user request) whose photo
-       takes the width of one column. Each card: photo, centered title, a short rule, the summary, one small button. -->
+  <!-- 6. Programs (reference: photo-top feature cards), light: our section header, then the programs:
+       three white cards per row. A row that ends with one program shows it as one wide card (user request)
+       whose photo takes the width of one column; a row that ends with two shares the width between them.
+       Each card: photo, centered title, a short rule, the summary, one small button. -->
   <!-- No bottom padding: the support band right after it brings its own top spacing. -->
   <section class="mx-auto max-w-content px-6 pt-16 md:pt-24">
     <SectionHeading title="برامجنا التدريبية" center />
 
-    <ul class="mt-12 grid gap-6 lg:grid-cols-3">
+    <ul class="mt-12 grid gap-6 lg:grid-cols-6">
       <li
-        v-for="(p, i) in programs"
+        v-for="(p, i) in s.programs.items"
         :key="p.slug"
         :class="[
           'flex flex-col border border-line bg-surface',
-          i >= 3 && 'lg:col-span-3 lg:grid lg:grid-cols-3 lg:gap-6',
+          programCell(i, programCount).cell,
         ]"
       >
         <div class="aspect-4/3">
-          <TempImage :label="p.image" kind="place" :index="i + 1" bare class="size-full" />
+          <SiteImage
+            :src="p.images[0]"
+            :label="p.image_alt || p.title"
+            :alt="p.image_alt || ''"
+            kind="place"
+            :index="i + 1"
+            bare
+            class="size-full"
+            v-bind="ed('programs', `items.${i}.images`)"
+          />
         </div>
         <div
           :class="[
             'flex grow flex-col items-center px-6 pt-6 pb-8 text-center',
-            i >= 3 && 'lg:col-span-2 lg:justify-center lg:py-8',
+            programCell(i, programCount).wide && 'lg:col-span-2 lg:justify-center lg:py-8',
           ]"
         >
-          <h3 class="text-lg font-bold whitespace-nowrap">{{ p.title }}</h3>
+          <h3 class="text-lg font-bold whitespace-nowrap" v-bind="ed('programs', `items.${i}.title`)">{{ p.title }}</h3>
           <hr class="my-5 w-12 border-line-strong" />
-          <p :class="['text-sm text-ink-muted', i >= 3 ? 'max-w-narrow lg:grow-0' : 'grow']">{{ p.summary }}</p>
+          <p
+            :class="['text-sm text-ink-muted', programCell(i, programCount).wide ? 'max-w-narrow lg:grow-0' : 'grow']"
+            v-bind="ed('programs', `items.${i}.summary`)"
+          >
+            {{ p.summary }}
+          </p>
           <!-- Small navy button; hover: coral fills from the center outward -->
           <RouterLink
             :to="{ name: 'programs', hash: `#${p.slug}` }"
@@ -266,14 +328,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
 
     <ul class="mt-12 border-t border-line">
       <li
-        v-for="s in services"
-        :key="s.title"
+        v-for="sv in s.services.items"
+        :key="sv.title"
         class="grid gap-4 border-b border-line py-8 md:grid-cols-12 md:items-baseline md:gap-6"
       >
-        <h3 class="text-xl font-bold md:col-span-4">{{ s.title }}</h3>
-        <p class="text-ink-muted md:col-span-5">{{ s.text }}</p>
+        <h3 class="text-xl font-bold md:col-span-4">{{ sv.title }}</h3>
+        <p class="text-ink-muted md:col-span-5">{{ sv.text }}</p>
         <ul class="flex flex-wrap gap-2 md:col-span-3 md:justify-end">
-          <li v-for="t in s.tags" :key="t" class="border border-line px-3 text-sm text-ink-muted">{{ t }}</li>
+          <li v-for="t in sv.tags" :key="t" class="border border-line px-3 text-sm text-ink-muted">{{ t }}</li>
         </ul>
       </li>
     </ul>
@@ -293,12 +355,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0')
         </RouterLink>
       </div>
       <ol class="grid gap-8 sm:grid-cols-3 md:col-span-8">
-        <li v-for="(s, i) in partnershipSteps" :key="s.title" class="border-s border-line ps-6">
+        <li v-for="(step, i) in partnershipSteps" :key="step.title" class="border-s border-line ps-6">
           <span class="inline-flex size-10 items-center justify-center bg-navy font-heading font-bold text-ivory">
             {{ i + 1 }}
           </span>
-          <h4 class="mt-4 text-lg font-bold">{{ s.title }}</h4>
-          <p class="mt-2 text-sm text-ink-muted">{{ s.text }}</p>
+          <h4 class="mt-4 text-lg font-bold">{{ step.title }}</h4>
+          <p class="mt-2 text-sm text-ink-muted">{{ step.text }}</p>
         </li>
       </ol>
     </div>

@@ -2,6 +2,12 @@
 import PageHero from '../components/PageHero.vue'
 import FaqList from '../components/FaqList.vue'
 import ServicesListCards from '../components/services/ServicesListCards.vue'
+import { computed } from 'vue'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
+
+const store = useSiteSections()
+const page = computed(() => store.sections.services)
 
 const faq = [
   { q: 'لمن تقدَّم الاستشارات؟', a: 'للجهات الحكومية وغير الربحية والجهات الخاصة التي تعمل في القطاعات التنموية.' },
@@ -11,10 +17,7 @@ const faq = [
 </script>
 
 <template>
-  <PageHero
-    title="الاستشارات والخدمات"
-    lead="حلول استشارية ومعرفية تساعد الجهات على بناء ممارسات موارد بشرية مستدامة، مبنية على أطر جدارات معتمدة."
-  />
+  <PageHero :title="page.page_title" :lead="page.page_lead ?? undefined" v-bind="ed('services', 'page_title')" />
 
   <!-- Services as wide cards with an icon (chosen by the user from five options) -->
   <ServicesListCards />

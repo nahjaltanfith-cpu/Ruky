@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Briefcase, GraduationCap, Target, UsersRound } from 'lucide-vue-next'
 import TempImage from '@/shared/components/ui/TempImage.vue'
-import { programs } from '../content/site'
+import { useSiteSections } from '../stores/sections'
 // Licensed cut-out supplied by the user on 2026-12-21 (WebP with transparency; source PNG stays local).
 import heroPerson from '@/assets/hero/hero-person.webp'
 
@@ -17,18 +18,24 @@ const btn =
 const programIcons = [Briefcase, GraduationCap, UsersRound]
 /** Mobile order of the chips: shortest title first, longest last (md+ keeps the content order). */
 const mobileOrder = ['order-1', 'order-2', 'order-3']
-const byLength = programs.slice(0, 3).map((p) => p.title.length).sort((a, b) => a - b)
-const chips = programs.slice(0, 3).map((p, i) => ({
-  ...p,
-  icon: programIcons[i],
-  // Phone: the two shorter chips share a row, the longest takes the full row under them.
-  // Class names stay whole literals so Tailwind can find them.
-  order: [
-    mobileOrder[byLength.indexOf(p.title.length)],
-    'md:order-none',
-    byLength.indexOf(p.title.length) === 2 ? 'col-span-2 md:col-span-1' : '',
-  ],
-}))
+/** Programs come from the CMS; the hero shows the first three. */
+const store = useSiteSections()
+const programs = computed(() => store.sections.programs.items)
+const chips = computed(() => {
+  const first = programs.value.slice(0, 3)
+  // Rank by title length (index breaks ties, so two equal titles still get different places).
+  const rank = first
+    .map((p, i) => ({ i, len: p.title.length }))
+    .sort((a, b) => a.len - b.len || a.i - b.i)
+    .map((r) => r.i)
+  return first.map((p, i) => ({
+    ...p,
+    icon: programIcons[i],
+    // Phone: the two shorter chips share a row, the longest takes the full row under them.
+    // Class names stay whole literals so Tailwind can find them.
+    order: [mobileOrder[rank.indexOf(i)], 'md:order-none', rank.indexOf(i) === 2 ? 'col-span-2 md:col-span-1' : ''],
+  }))
+})
 
 /** Concentric ring sizes behind the hero photo (mobile → desktop). */
 const rings = ['size-48 md:size-64', 'size-64 md:size-88', 'size-80 md:size-112']
@@ -37,12 +44,12 @@ const rings = ['size-48 md:size-64', 'size-64 md:size-88', 'size-80 md:size-112'
  * Two floating cards around the photo: icon + one short line. Only true values: the program count
  * comes from the content file, 2030 is the Vision year.
  */
-const floatCards = [
+const floatCards = computed(() => [
   // Positions are relative to the figure: top card starts mid-figure and runs right (toward the copy),
   // bottom card starts mid-figure and runs left.
-  { icon: GraduationCap, text: `${programs.length} برامج تأهيلية`, pos: 'top-1/5 end-2/3', color: 'text-violet', to: { name: 'programs' } },
+  { icon: GraduationCap, text: `${programs.value.length} برامج تأهيلية`, pos: 'top-1/5 end-2/3', color: 'text-violet', to: { name: 'programs' } },
   { icon: Target, text: 'رؤية 2030', pos: 'bottom-1/12 start-7/12', color: 'text-blue', to: { name: 'about' } },
-]
+])
 </script>
 
 <template>

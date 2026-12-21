@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': { target: backend, changeOrigin: false },
         '/sanctum': { target: backend, changeOrigin: false },
+        // CMS uploads are stored as site-relative paths (/storage/media/...), as in production.
+        '/storage': { target: backend, changeOrigin: false },
       },
     },
     build: {

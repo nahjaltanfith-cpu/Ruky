@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { services } from '../../content/site'
-import { num, serviceIcons } from './serviceIcons'
+import { computed } from 'vue'
+import SiteIcon from '../SiteIcon.vue'
+import { num } from '../../content/sections'
+import { ed } from '../../editing/bridge'
+import { useSiteSections } from '../../stores/sections'
+
+const store = useSiteSections()
+const services = computed(() => store.sections.services.items)
 
 /**
  * Services (chosen by the user from five options; reference: job-board list cards). One wide
@@ -15,7 +21,7 @@ import { num, serviceIcons } from './serviceIcons'
     <ul class="space-y-4">
       <li
         v-for="(s, i) in services"
-        :key="s.title"
+        :key="i"
         class="theme-dark grid gap-6 p-6 md:grid-cols-12 md:items-center md:p-8"
       >
         <!-- White icon block on the navy card (user request). md+: it runs the card's full height and
@@ -23,18 +29,19 @@ import { num, serviceIcons } from './serviceIcons'
         <span
           class="flex size-14 items-center justify-center bg-white md:col-span-1 md:-my-8 md:-ms-8 md:size-auto md:self-stretch"
           aria-hidden="true"
+          v-bind="ed('services', `items.${i}.icon`)"
         >
-          <component :is="serviceIcons[i]" :size="24" :stroke-width="1.5" class="text-navy" />
+          <SiteIcon :name="s.icon" :image="s.icon_image" class="text-navy" />
         </span>
         <div class="md:col-span-8">
           <p class="text-sm">
-            <span class="font-semibold text-accent-text">{{ s.tags[0] }}</span>
-            <span class="text-ink-muted"> · خدمة {{ num(i) }}</span>
+            <span v-if="s.tags[0]" class="font-semibold text-accent-text">{{ s.tags[0] }}</span>
+            <span class="text-ink-muted">{{ s.tags[0] ? ' · ' : '' }}خدمة {{ num(i) }}</span>
           </p>
-          <h3 class="mt-1 text-xl font-bold md:text-2xl">{{ s.title }}</h3>
-          <p class="mt-1 text-ink-muted">{{ s.text }}</p>
+          <h3 class="mt-1 text-xl font-bold md:text-2xl" v-bind="ed('services', `items.${i}.title`)">{{ s.title }}</h3>
+          <p class="mt-1 text-ink-muted" v-bind="ed('services', `items.${i}.text`)">{{ s.text }}</p>
         </div>
-        <ul class="flex flex-wrap gap-2 md:col-span-3 md:justify-end">
+        <ul class="flex flex-wrap gap-2 md:col-span-3 md:justify-end" v-bind="ed('services', `items.${i}.tags`)">
           <li v-for="t in s.tags.slice(1)" :key="t" class="bg-white px-3 py-1 text-sm font-medium text-navy">{{ t }}</li>
         </ul>
       </li>

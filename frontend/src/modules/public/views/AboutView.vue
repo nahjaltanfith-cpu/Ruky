@@ -1,30 +1,35 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Flag, Quote, Telescope } from 'lucide-vue-next'
 import TempImage from '@/shared/components/ui/TempImage.vue'
 import PageHero from '../components/PageHero.vue'
 import SectionHeading from '../components/SectionHeading.vue'
 import DonateBand from '../components/DonateBand.vue'
-import { aim, board, chairmanMessage, missionShort, values, vision } from '../content/site'
+import SiteImage from '../components/SiteImage.vue'
+import { board, chairmanMessage } from '../content/site'
+import { num } from '../content/sections'
+import { valueColumns } from '../content/layout'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
+
+const store = useSiteSections()
+const s = computed(() => store.sections)
+const valueCols = computed(() => valueColumns(s.value.values.items.length))
 
 /**
  * Right to left: vision, mission (the dark middle card, no icon), aim.
  * Side cards (user request): blue / violet icons, orange titles.
  */
-const pillars = [
-  { title: 'رؤيتنا', text: vision, icon: Telescope, iconColor: 'text-blue' },
-  { title: 'رسالتنا', text: missionShort, icon: null, iconColor: '' },
-  { title: 'هدفنا', text: aim, icon: Flag, iconColor: 'text-violet' },
-]
-
-const num = (i: number) => String(i + 1).padStart(2, '0')
+const pillars = computed(() => [
+  { title: 'رؤيتنا', text: s.value.identity.vision, field: 'vision', icon: Telescope, iconColor: 'text-blue' },
+  { title: 'رسالتنا', text: s.value.identity.mission_short, field: 'mission_short', icon: null, iconColor: '' },
+  { title: 'هدفنا', text: s.value.identity.aim, field: 'aim', icon: Flag, iconColor: 'text-violet' },
+])
 const chairman = board[0]!
 </script>
 
 <template>
-  <PageHero
-    title="من نحن"
-    lead="جمعية رُقي لتمكين رأس المال البشري: نؤهّل الكفاءات الوطنية الشابة وممارسي الموارد البشرية بمهارات سوق العمل، مهارةً بعد مهارة."
-  />
+  <PageHero :title="s.about.page_title" :lead="s.about.page_lead ?? undefined" v-bind="ed('about', 'page_title')" />
 
   <!-- Vision / mission / aim (user's reference: three product cards). The middle card is the dark one:
        a photo under a dark overlay and white text. The side cards are white
@@ -43,7 +48,7 @@ const chairman = board[0]!
         ]"
       >
         <template v-if="i === 1">
-          <TempImage label="فريق الجمعية في ورشة عمل" bare class="absolute inset-0" />
+          <SiteImage :src="s.about.mission_image" label="فريق الجمعية في ورشة عمل" bare class="absolute inset-0" />
           <div class="absolute inset-0 bg-overlay/85" aria-hidden="true" />
           <span class="hidden size-8 lg:block" aria-hidden="true" />
         </template>
@@ -57,29 +62,56 @@ const chairman = board[0]!
         />
         <h2 :class="['relative text-2xl font-bold', i === 1 ? 'lg:mt-6' : 'mt-6 text-orange']">{{ p.title }}</h2>
         <!-- The mission is the longest text: a step smaller than the side cards -->
-        <p :class="['relative mt-4 text-ink', i === 1 ? 'text-md' : 'text-lg font-medium']">{{ p.text }}</p>
+        <p
+          :class="['relative mt-4 text-ink', i === 1 ? 'text-md' : 'text-lg font-medium']"
+          v-bind="ed('identity', p.field)"
+        >
+          {{ p.text }}
+        </p>
       </li>
     </ul>
+
+    <!-- Highlights (figures the association supplies in the CMS; hidden while there are none):
+         a plain row of large figures split by thin rules, no cards. -->
+    <dl v-if="s.about.highlights.length" class="mt-16 flex flex-wrap justify-center border-y border-line" v-bind="ed('about', 'highlights')">
+      <div
+        v-for="(h, i) in s.about.highlights"
+        :key="i"
+        class="w-1/2 border-line px-6 py-8 text-center sm:w-1/3 lg:flex-1 lg:border-s lg:first:border-s-0"
+      >
+        <dd class="font-heading text-3xl leading-none font-extrabold">{{ h.value }}</dd>
+        <dt class="mt-3 text-sm text-ink-muted">{{ h.label }}</dt>
+      </div>
+    </dl>
   </section>
 
   <!-- Values: same design as the home page's values band (user request): dark band, centered two-tone
        title, then five columns split by thin lines: outlined coral number, title, short text. -->
   <section class="theme-dark">
     <div class="mx-auto max-w-content px-6 py-16 md:py-24">
-      <SectionHeading title="قيمنا المؤسسية" lead="خمس قيم نرجع إليها في كل برنامج وكل شراكة." center />
+      <SectionHeading title="قيمنا المؤسسية" :lead="s.about.values_lead ?? undefined" center v-bind="ed('about', 'values_lead')" />
 
-      <ol class="mt-12 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5 md:mt-16">
+      <!-- Same balanced rows as the home page: up to five on one row, more wrap (centered last row) -->
+      <ol class="mt-12 flex flex-wrap justify-center gap-y-10 md:mt-16">
         <!-- Phone: centered, a top rule between items; sm+: start-aligned columns split by side rules -->
         <li
-          v-for="(v, i) in values"
-          :key="v.title"
-          class="border-t border-line pt-8 text-center sm:border-t-0 sm:border-s sm:ps-6 sm:pe-4 sm:pt-0 sm:text-start"
+          v-for="(v, i) in s.values.items"
+          :key="i"
+          :class="[
+            'w-full border-t border-line pt-8 text-center sm:w-1/2 sm:border-t-0 sm:border-s sm:ps-6 sm:pe-4 sm:pt-0 sm:text-start',
+            valueCols.width,
+          ]"
         >
           <span class="text-outline block font-heading text-5xl leading-none font-extrabold" aria-hidden="true">
             {{ num(i) }}
           </span>
-          <h3 class="mt-8 text-xl font-bold whitespace-nowrap lg:text-lg xl:text-xl">{{ v.title }}</h3>
-          <p class="mt-3 text-sm text-ink-muted">{{ v.text }}</p>
+          <h3
+            :class="['mt-8 text-xl font-bold', valueCols.cols >= 5 && 'whitespace-nowrap lg:text-lg xl:text-xl']"
+            v-bind="ed('values', `items.${i}.title`)"
+          >
+            {{ v.title }}
+          </h3>
+          <p class="mt-3 text-sm text-ink-muted" v-bind="ed('values', `items.${i}.text`)">{{ v.text }}</p>
         </li>
       </ol>
     </div>

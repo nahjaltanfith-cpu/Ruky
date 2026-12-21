@@ -8,6 +8,7 @@ import type {
   PublicPost,
   PublicSettings,
 } from '../types'
+import type { SectionKey } from '../content/sections'
 
 /** Read-only public endpoints (/api/v1/public). */
 const base = '/api/v1/public'
@@ -15,6 +16,12 @@ const base = '/api/v1/public'
 export const publicApi = {
   async settings(): Promise<PublicSettings> {
     const { data } = await http.get<ResourceResponse<PublicSettings>>(`${base}/settings`)
+    return data.data
+  },
+
+  /** Editable site parts as { key: data }; keys never saved in the CMS are missing. */
+  async sections(): Promise<Partial<Record<SectionKey, unknown>>> {
+    const { data } = await http.get<ResourceResponse<Partial<Record<SectionKey, unknown>>>>(`${base}/sections`)
     return data.data
   },
 

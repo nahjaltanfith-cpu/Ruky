@@ -1,14 +1,16 @@
 import type { RouteRecordRaw } from 'vue-router'
 import PublicLayout from './layouts/PublicLayout.vue'
+import { inEditor } from './editing/bridge'
 
 /**
  * Pages open to visitors on the live site. Every other public page keeps its URL and route name (so links
  * keep working) but shows the "under construction" view between the header and the footer.
  * Locally (`npm run dev`) every page is open, so work on them can go on. To open a page live, add its
- * route name here.
+ * route name here. Inside the dashboard's visual editor every page is open too, so editors can work on
+ * pages before they go live.
  */
 const openPages = new Set<string>(['home'])
-const allOpen = import.meta.env.DEV
+const allOpen = import.meta.env.DEV || inEditor
 
 type Lazy = () => Promise<unknown>
 const underConstruction: Lazy = () => import('./views/UnderConstructionView.vue')

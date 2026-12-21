@@ -1,43 +1,32 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ChevronDown, Clock, Download, Eye, FileText, FolderOpen, X } from 'lucide-vue-next'
 import PageHero from '../components/PageHero.vue'
 import DonateBand from '../components/DonateBand.vue'
-import { docs } from '../content/site'
-import licenceCover from '@/assets/docs/licence-cover.webp'
+import SiteIcon from '../components/SiteIcon.vue'
+import { assetUrl, type GovFile } from '../content/sections'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
 
 /**
  * Governance › files (nav: الحوكمة › ملفات الحوكمة). Two-level accordion (user request, after a reference):
- * 1. Folders: icon, title, a short line and the number of files; an empty folder shows «قريبًا» and does not open.
+ * 1. Folders: icon, title, a short line and the number of files; an empty folder, or one the CMS marks
+ *    «قريبًا», shows «قريبًا» and does not open.
  * 2. Files inside a folder: a folder with one file shows it straight away; with several, each file is its
  *    own closed row (title + download) that opens to show the document. Several can be open at once.
  * The document is shown as page images (same on every phone); an eye button enlarges it in a dialog.
- * Covers / pages are WebP renders of each published PDF.
+ * Folders, files and page images are managed in the dashboard (Ruky CMS › ملفات الحوكمة); page images
+ * are WebP renders of each PDF, made in the browser when the PDF is uploaded.
  */
-type GovFile = { title: string; href: string; pages: string[] }
-type Folder = { title: string; text: string; files: GovFile[] }
-
-const licence: GovFile = { title: 'شهادة ترخيص الجمعية', href: docs.licence, pages: [licenceCover] }
-
-const folders: Folder[] = [
-  {
-    title: 'شهادة الترخيص',
-    text: 'شهادة الترخيص الرسمية الصادرة عن المركز الوطني لتنمية القطاع غير الربحي',
-    files: [licence],
-  },
-  // Empty for now (user request): add its files here; with two or more, each opens on its own.
-  {
-    title: 'اللوائح والأنظمة',
-    text: 'اللائحة الأساسية والوثائق التنظيمية للجمعية',
-    files: [],
-  },
-  // Empty: shown as «قريبًا» until its files are published.
-  {
-    title: 'التقارير المالية',
-    text: 'القوائم المالية المدققة والتقارير السنوية',
-    files: [],
-  },
-]
+const store = useSiteSections()
+const page = computed(() => store.sections.governance)
+const folders = computed(() =>
+  page.value.folders.map((f) => ({
+    ...f,
+    // «قريبًا» hides the files even when some are uploaded (the CMS switch), and always for an empty folder.
+    files: f.coming_soon ? [] : f.files.map((file) => ({ ...file, href: assetUrl(file.href), pages: file.pages.map(assetUrl) })),
+  })),
+)
 
 const openFolder = ref<number | null>(null)
 const toggleFolder = (i: number) => (openFolder.value = openFolder.value === i ? null : i)
@@ -84,11 +73,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <PageHero title="ملفات الحوكمة" lead="الوثائق الرسمية للجمعية. تُضاف الملفات هنا بعد اعتمادها." />
+  <PageHero :title="page.page_title" :lead="page.page_lead ?? undefined" v-bind="ed('governance', 'page_title')" />
 
   <section class="mx-auto max-w-content px-6 py-16 md:py-24">
     <ul class="space-y-4">
-      <li v-for="(folder, fi) in folders" :key="folder.title" class="border border-line bg-surface">
+      <li v-for="(folder, fi) in folders" :key="folder.id" class="border border-line bg-surface">
         <!-- Level 1: folder row -->
         <button
           type="button"
@@ -103,11 +92,13 @@ onBeforeUnmount(() => {
             class="inline-flex size-12 shrink-0 items-center justify-center md:size-14"
             :class="folder.files.length ? 'bg-accent text-on-accent' : 'bg-surface-2 text-ink-muted'"
           >
-            <FolderOpen :size="24" :stroke-width="1.5" aria-hidden="true" />
+            <SiteIcon :name="folder.icon" :fallback="FolderOpen" />
           </span>
           <span class="min-w-0 flex-1">
-            <span class="block font-heading text-lg font-bold md:text-xl">{{ folder.title }}</span>
-            <span class="mt-1 block text-sm text-ink-muted">{{ folder.text }}</span>
+            <span class="block font-heading text-lg font-bold md:text-xl" v-bind="ed('governance', `folders.${fi}.title`)">
+              {{ folder.title }}
+            </span>
+            <span v-if="folder.text" class="mt-1 block text-sm text-ink-muted">{{ folder.text }}</span>
           </span>
           <template v-if="folder.files.length">
             <span class="hidden shrink-0 border border-line px-3 py-1 text-xs font-semibold text-accent-text sm:inline-block">

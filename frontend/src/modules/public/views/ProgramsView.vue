@@ -3,19 +3,21 @@ import PageHero from '../components/PageHero.vue'
 import ProgramsCollage from '../components/ProgramsCollage.vue'
 import SectionHeading from '../components/SectionHeading.vue'
 import DonateBand from '../components/DonateBand.vue'
-import { partnershipSteps, programs } from '../content/site'
+import { computed } from 'vue'
+import { partnershipSteps } from '../content/site'
+import { num } from '../content/sections'
+import { ed } from '../editing/bridge'
+import { useSiteSections } from '../stores/sections'
 
-const num = (i: number) => String(i + 1).padStart(2, '0')
+const store = useSiteSections()
+const programs = computed(() => store.sections.programs)
 </script>
 
 <template>
-  <PageHero
-    title="البرامج التدريبية"
-    lead="برامج تطبيقية تصمَّم مع جهات التوظيف والاحتضان، تبدأ من احتياج فعلي في سوق العمل وتنتهي بقياس الجاهزية."
-  />
+  <PageHero :title="programs.page_title" :lead="programs.page_lead ?? undefined" v-bind="ed('programs', 'page_title')" />
 
   <!-- Programs: rows of photo collage, text and button (chosen by the user over the dark-card option) -->
-  <ProgramsCollage :programs="programs" />
+  <ProgramsCollage :programs="programs.items" />
 
   <!-- How partnership works (reference 12-steps-58) -->
   <section class="border-t border-line bg-surface">

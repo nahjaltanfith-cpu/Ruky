@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import TempImage from '@/shared/components/ui/TempImage.vue'
-import type { Program } from '../content/site'
+import SiteImage from './SiteImage.vue'
+import type { ProgramItem } from '../content/sections'
+import { ed } from '../editing/bridge'
 
 /**
  * Programs, option A (user's reference: aircraft rows). One row per program across three columns:
  * a three-photo collage (one tall, two stacked), the text in the middle, the button on the far side.
  * The row order mirrors on every other program. Phone: collage, text, button stacked.
  */
-defineProps<{ programs: Program[] }>()
+defineProps<{ programs: ProgramItem[] }>()
 </script>
 
 <template>
@@ -43,23 +44,33 @@ defineProps<{ programs: Program[] }>()
           i % 2 === 0 ? 'md:col-start-1' : 'md:col-start-8 lg:col-start-9',
         ]"
       >
-        <!-- Explicit cells: the tall photo always sits on the row's outer edge -->
-        <TempImage
-          :label="p.image"
+        <!-- Explicit cells: the tall photo always sits on the row's outer edge. The program's own photos
+             (up to three, from the CMS) fill the cells in order; placeholders fill the rest. -->
+        <SiteImage
+          :src="p.images[0]"
+          :label="p.image_alt || p.title"
+          :alt="p.image_alt || ''"
           :index="i * 3"
           bare
+          v-bind="ed('programs', `items.${i}.images`)"
           :class="['col-span-3 row-span-2 row-start-1', i % 2 === 0 ? 'col-start-1' : 'col-start-3']"
         />
-        <TempImage
-          :label="p.image"
+        <SiteImage
+          :src="p.images[1]"
+          :label="p.image_alt || p.title"
+          :alt="p.image_alt || ''"
           :index="i * 3 + 1"
           bare
+          v-bind="ed('programs', `items.${i}.images`)"
           :class="['col-span-2 row-start-1', i % 2 === 0 ? 'col-start-4' : 'col-start-1']"
         />
-        <TempImage
-          :label="p.image"
+        <SiteImage
+          :src="p.images[2]"
+          :label="p.image_alt || p.title"
+          :alt="p.image_alt || ''"
           :index="i * 3 + 2"
           bare
+          v-bind="ed('programs', `items.${i}.images`)"
           :class="['col-span-2 row-start-2', i % 2 === 0 ? 'col-start-4' : 'col-start-1']"
         />
       </div>
@@ -75,12 +86,15 @@ defineProps<{ programs: Program[] }>()
       >
         <!-- One line from lg (user request). Text column: ~470px at lg, ~560px at xl+. Longest title
              «تأهيل ممارسي الموارد البشرية», shaped with HarfBuzz: 369px at 24px (text-xl), 492px at 32px (text-2xl). -->
-        <h2 class="font-heading text-xl leading-tight font-extrabold md:text-2xl lg:text-xl lg:whitespace-nowrap xl:text-2xl">
+        <h2
+          class="font-heading text-xl leading-tight font-extrabold md:text-2xl lg:text-xl lg:whitespace-nowrap xl:text-2xl"
+          v-bind="ed('programs', `items.${i}.title`)"
+        >
           {{ p.title }}
         </h2>
-        <p class="mt-4 text-ink-muted">{{ p.summary }}</p>
+        <p class="mt-4 text-ink-muted" v-bind="ed('programs', `items.${i}.summary`)">{{ p.summary }}</p>
         <ul class="mt-6 space-y-2 text-ink-muted">
-          <li v-for="pt in p.points" :key="pt" class="flex items-start gap-3">
+          <li v-for="(pt, pi) in p.points" :key="pi" class="flex items-start gap-3" v-bind="ed('programs', `items.${i}.points.${pi}`)">
             <span class="mt-3 size-1.5 shrink-0 bg-spark" aria-hidden="true" />
             {{ pt }}
           </li>
@@ -98,7 +112,7 @@ defineProps<{ programs: Program[] }>()
           class="group relative inline-flex h-12 shrink-0 items-center overflow-hidden bg-navy px-6 text-sm font-medium whitespace-nowrap text-white active:translate-y-px lg:px-8"
         >
           <span class="fill-center absolute inset-0 bg-accent" aria-hidden="true" />
-          <span class="relative">سجّل اهتمامك</span>
+          <span class="relative" v-bind="ed('programs', `items.${i}.cta_label`)">{{ p.cta_label }}</span>
         </RouterLink>
       </div>
     </article>

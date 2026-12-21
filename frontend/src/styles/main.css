@@ -118,3 +118,15 @@
     border-radius: var(--radius-md);
   }
 }
+
+/* Visual editor (dashboard /admin/live): parts of the page that can be edited show a dashed outline on
+   hover and open their field on click. Only inside the editor (html.ruqi-editing), never for visitors. */
+.ruqi-editing [data-edit] {
+  cursor: pointer;
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color var(--duration) var(--ease-brand);
+}
+.ruqi-editing [data-edit]:hover {
+  outline-color: var(--color-spark);
+}
