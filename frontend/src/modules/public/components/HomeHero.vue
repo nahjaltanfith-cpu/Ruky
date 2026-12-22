@@ -70,13 +70,11 @@ const floatCards = computed(() => [
       <!-- Copy -->
       <!-- Mobile: centered copy; md+: start-aligned -->
       <div class="text-center md:col-span-6 md:text-start">
-        <h1 class="text-2xl leading-normal font-extrabold md:text-3xl">
-          نبني مهارات الكفاءات<br class="hidden md:block" />
-          الوطنية، خطوةً بخطوة.
-        </h1>
-        <p class="mx-auto mt-6 max-w-narrow text-lg text-ink-muted md:mx-0">
-          نؤهّل الخريجين وممارسي الموارد البشرية ببرامج تدريب تطبيقية مع جهات التوظيف، وندعم الجهات بحلول
-          استشارية مبنية على أطر جدارات معتمدة.
+        <!-- Headline and paragraph edited in the dashboard (about.hero_title / hero_lead).
+             The editor's line breaks apply from md up; on a phone the headline wraps on its own. -->
+        <h1 class="text-2xl leading-normal font-extrabold md:text-3xl md:whitespace-pre-line" v-bind="ed('about', 'hero_title')">{{ store.sections.about.hero_title.trim() }}</h1>
+        <p class="mx-auto mt-6 max-w-narrow text-lg text-ink-muted md:mx-0" v-bind="ed('about', 'hero_lead')">
+          {{ store.sections.about.hero_lead }}
         </p>
         <div class="mt-10 flex flex-wrap items-center justify-center gap-3 md:justify-start">
           <!-- Hover: both buttons fill from the center outward. Phone: together they fill the row, each in

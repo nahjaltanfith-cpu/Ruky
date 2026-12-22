@@ -68,6 +68,7 @@ enum SiteSectionKey: string
                 'home_image' => $image,
                 'hero_image' => $image,
                 'hero_bg_image' => $image,
+                ...$later(['hero_title' => $text(120), 'hero_lead' => $text(400)]),
                 ...$pageHead,
                 'mission_image' => $image,
                 'values_lead' => $optional(200),

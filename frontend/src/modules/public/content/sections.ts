@@ -94,6 +94,10 @@ export interface SiteSections {
     hero_image: Asset
     /** The room photo behind the hero; null keeps the temporary one. */
     hero_bg_image: Asset
+    /** Home hero headline; a line break in it breaks the line on desktop only. */
+    hero_title: string
+    /** The paragraph under the home hero headline. */
+    hero_lead: string
     page_title: string
     page_lead: string | null
     mission_image: Asset

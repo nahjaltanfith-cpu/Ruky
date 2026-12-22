@@ -120,6 +120,22 @@ export const sectionFields: Record<SectionKey, Field[]> = {
   about: [
     {
       type: 'textarea',
+      key: 'hero_title',
+      label: 'عنوان الواجهة',
+      hint: 'أول عنوان في الرئيسية. ابدأ سطرًا جديدًا (Enter) حيث تريد أن ينكسر العنوان على الكمبيوتر؛ على الجوال يلتفّ وحده.',
+      max: 120,
+      rows: 2,
+    },
+    {
+      type: 'textarea',
+      key: 'hero_lead',
+      label: 'الفقرة تحت عنوان الواجهة',
+      hint: 'سطران أو ثلاثة تحت العنوان، قبل زرَّي «ادعم رُقي» و«تعرّف على برامجنا».',
+      max: 400,
+      rows: 3,
+    },
+    {
+      type: 'textarea',
       key: 'home_lead',
       label: 'التعريف تحت «من نحن»',
       hint: 'سطران أو ثلاثة عن الجمعية، تحت العنوان في الرئيسية.',
@@ -485,7 +501,7 @@ export const sitePages: SitePage[] = [
     description: 'أجزاء الصفحة الرئيسية بترتيب ظهورها للزائر.',
     path: '/',
     blocks: [
-      { id: 'hero', section: 'about', label: 'الواجهة', note: 'الصورة المفرّغة وخلفيتها أعلى الصفحة.', fields: ['hero_image', 'hero_bg_image'] },
+      { id: 'hero', section: 'about', label: 'الواجهة', note: 'العنوان والفقرة، والصورة المفرّغة وخلفيتها أعلى الصفحة.', fields: ['hero_title', 'hero_lead', 'hero_image', 'hero_bg_image'] },
       { id: 'about', section: 'about', label: 'من نحن', note: 'التعريف والصورة بجانبه.', fields: ['home_lead', 'home_image'] },
       { id: 'identity', section: 'identity', label: 'رؤيتنا ورسالتنا', note: 'تحت التعريف مباشرة.', fields: ['vision', 'mission'] },
       { id: 'values', section: 'values', label: 'قيمنا المؤسسية', note: 'الشريط الكحلي المرقّم.', fields: ['items'] },
