@@ -433,11 +433,11 @@ const PRIVACY = 'قبل الرفع: تأكد أن الوثيقة لا تحتوي
     <!-- Save bar: appears with unsaved changes -->
     <div
       v-if="dirty || busy"
-      class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:start-64"
+      class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:start-(--adm-sidebar)"
       role="region"
       aria-label="حفظ التعديلات"
     >
-      <div class="mx-auto flex max-w-270 flex-wrap items-center gap-3 px-4 py-3 sm:px-8">
+      <div class="mx-auto flex max-w-content flex-wrap items-center gap-3 px-4 py-3 sm:px-8">
         <p class="me-auto text-sm text-ink-muted">{{ busy ? 'يرفع الملفات… احفظ بعد اكتمال الرفع.' : 'تعديلات لم تُحفظ بعد.' }}</p>
         <button type="button" class="btn btn-outline" :disabled="saving || !dirty" @click="discard">تراجع</button>
         <button type="button" class="btn btn-primary min-w-28" :disabled="saving || busy || !dirty" @click="save">

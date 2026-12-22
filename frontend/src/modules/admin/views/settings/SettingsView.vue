@@ -199,8 +199,8 @@ onBeforeRouteLeave(async () =>
     </form>
 
     <!-- Save bar -->
-    <div v-if="dirty" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:start-64">
-      <div class="mx-auto flex max-w-270 items-center gap-3 px-4 py-3 sm:px-8">
+    <div v-if="dirty" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface lg:start-(--adm-sidebar)">
+      <div class="mx-auto flex max-w-content items-center gap-3 px-4 py-3 sm:px-8">
         <p class="me-auto text-sm text-ink-muted">تعديلات لم تُحفظ بعد.</p>
         <button type="submit" form="settings-form" class="btn btn-primary min-w-28" :disabled="saving">{{ saving ? 'يحفظ…' : 'احفظ' }}</button>
       </div>

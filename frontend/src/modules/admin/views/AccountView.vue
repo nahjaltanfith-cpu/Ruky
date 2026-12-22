@@ -7,7 +7,7 @@ import { useAuthStore } from '../stores/auth'
 import { useToast } from '../composables/useToast'
 import PageHead from '../components/PageHead.vue'
 import PasswordInput from '../components/PasswordInput.vue'
-import type { RoleName } from '../types'
+import { roleLabel } from '../lib/roles'
 
 /**
  * «حسابي»: every signed-in user, whatever the role, changes their own name and password here.
@@ -16,13 +16,7 @@ import type { RoleName } from '../types'
 const auth = useAuthStore()
 const toast = useToast()
 
-const roleLabels: Record<RoleName, string> = {
-  super_admin: 'المدير العام',
-  admin: 'مدير',
-  editor: 'محرّر المحتوى',
-  author: 'كاتب',
-}
-const roles = computed(() => (auth.user?.roles ?? []).map((r) => roleLabels[r] ?? r).join('، '))
+const roles = computed(() => roleLabel(auth.user?.roles))
 
 // Name
 const name = ref(auth.user?.name ?? '')

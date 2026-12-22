@@ -122,9 +122,12 @@ const statusLabel: Record<UserStatus, string> = { active: 'نشط', suspended: '
       <button type="button" class="btn btn-primary" @click="openForm(null)"><UserPlus /> أضف مستخدمًا</button>
     </PageHead>
 
-    <div class="relative mb-4 max-w-sm">
-      <Search :size="16" :stroke-width="1.5" class="pointer-events-none absolute inset-y-0 start-3 my-auto text-ink-muted" aria-hidden="true" />
-      <input v-model="query" type="search" class="input ps-9" placeholder="ابحث بالاسم أو البريد" aria-label="بحث في المستخدمين" @input="onSearch" />
+    <div class="toolbar">
+      <div class="relative w-full sm:max-w-sm">
+        <Search :size="16" :stroke-width="1.5" class="pointer-events-none absolute inset-y-0 start-3 my-auto text-ink-muted" aria-hidden="true" />
+        <input v-model="query" type="search" class="input ps-9" placeholder="ابحث بالاسم أو البريد" aria-label="بحث في المستخدمين" @input="onSearch" />
+      </div>
+      <p v-if="data" class="ms-auto text-sm text-ink-muted max-sm:hidden">المجموع: <span class="font-semibold text-ink tabular-nums">{{ data.meta.total }}</span></p>
     </div>
 
     <p v-if="error" role="alert" class="card p-6 text-danger">تعذّر تحميل المستخدمين. {{ error.message }}</p>
@@ -134,7 +137,7 @@ const statusLabel: Record<UserStatus, string> = { active: 'نشط', suspended: '
     <p v-else-if="data && !data.data.length" class="card p-10 text-center text-ink-muted">لا أحد بهذا الاسم أو البريد.</p>
 
     <div v-else-if="data" class="card relative overflow-x-auto">
-      <table class="w-full min-w-160 text-sm">
+      <table class="table w-full min-w-160 text-sm">
         <thead class="border-b border-line text-start text-xs text-ink-muted">
           <tr>
             <th class="px-5 py-3 text-start font-semibold">الاسم</th>
