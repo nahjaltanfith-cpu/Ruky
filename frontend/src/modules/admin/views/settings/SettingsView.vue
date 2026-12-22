@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/shared/components/ui/UiSelect.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { CircleAlert, Facebook, Instagram, Linkedin, Plus, Trash2, Twitter, Youtube } from 'lucide-vue-next'
 import { onBeforeRouteLeave } from 'vue-router'
@@ -167,9 +168,15 @@ onBeforeRouteLeave(async () =>
         <ul v-if="form.links.length" class="mt-6 space-y-3">
           <li v-for="(l, i) in form.links" :key="i">
             <div class="flex flex-wrap items-center gap-2">
-              <select v-model="l.network" class="input w-44 shrink-0" :aria-label="`المنصة ${i + 1}`">
-                <option v-for="n in networks" :key="n.value" :value="n.value">{{ n.label }}</option>
-              </select>
+              <UiSelect
+                v-model="l.network"
+                :options="networks"
+                bordered
+                rounded
+                trigger-class="input"
+                class="w-44 shrink-0"
+                :aria-label="`المنصة ${i + 1}`"
+              />
               <input
                 v-model="l.url"
                 type="url"

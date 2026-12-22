@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/shared/components/ui/UiSelect.vue'
 import { computed } from 'vue'
 import { History } from 'lucide-vue-next'
 import { auditLogsApi } from '../../api'
@@ -21,6 +22,7 @@ const actions: Record<string, string> = {
   login_failed: 'محاولة دخول فاشلة',
   roles_changed: 'غيّر الصلاحيات',
 }
+const actionOptions = [{ value: '', label: 'كل العمليات' }, ...Object.entries(actions).map(([value, label]) => ({ value, label }))]
 const subjects: Record<string, string> = {
   SiteSection: 'محتوى الموقع',
   Setting: 'الإعدادات',
@@ -68,10 +70,7 @@ function subject(log: AuditLog): string {
 
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <label for="audit-action" class="text-sm font-semibold">العملية</label>
-      <select id="audit-action" v-model="action" class="input w-56">
-        <option value="">كل العمليات</option>
-        <option v-for="(label, key) in actions" :key="key" :value="key">{{ label }}</option>
-      </select>
+      <UiSelect id="audit-action" v-model="action" :options="actionOptions" bordered rounded trigger-class="input" class="w-56" />
     </div>
 
     <p v-if="error" role="alert" class="card p-6 text-danger">تعذّر تحميل السجل. {{ error.message }}</p>

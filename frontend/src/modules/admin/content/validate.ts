@@ -25,7 +25,7 @@ export function validateFields(fields: Field[], data: Record<string, unknown>, p
       }
       case 'link': {
         const text = typeof v === 'string' ? v.trim() : ''
-        if (!text) errors[path] = 'اختر وجهة الزر.'
+        if (!text) errors[path] = 'اختر الصفحة التي يذهب إليها الزر.'
         else if (!isLink(text)) errors[path] = 'اكتب عنوانًا يبدأ بـ https:// أو اختر صفحة من القائمة.'
         break
       }

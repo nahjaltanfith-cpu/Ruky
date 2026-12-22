@@ -8,14 +8,27 @@ import { Check, ChevronDown } from 'lucide-vue-next'
  * option, the chosen one bold with a check. Keyboard: arrows open and move, Enter/Space choose,
  * Escape and Tab close. Colors follow the surrounding theme (works inside `theme-dark`).
  * Give `id` and point a <label for> at it: a <button> is labelable.
+ * Used for every dropdown on the site and in the dashboard (user request: all like the Nahg manager).
  */
 const props = defineProps<{
   options: readonly { value: T; label: string }[]
   id?: string
   /** Extra classes for the trigger (height, padding, background). */
   triggerClass?: string
+  /** The trigger's border comes from `triggerClass` (e.g. the dashboard's `.input`), not from here. */
+  bordered?: boolean
+  /** Rounded trigger and panel (the dashboard keeps its 8px corners; the site is square). */
+  rounded?: boolean
+  /** Shown when the value matches no option. */
+  placeholder?: string
+  ariaLabel?: string
+  ariaInvalid?: boolean
+  ariaDescribedby?: string
+  disabled?: boolean
 }>()
 const model = defineModel<T>({ required: true })
+/** Fires only when the user picks a different value (like a native <select>). */
+const emit = defineEmits<{ change: [value: T] }>()
 
 const listId = useId()
 const root = ref<HTMLElement | null>(null)
@@ -24,8 +37,11 @@ const list = ref<HTMLUListElement | null>(null)
 const open = ref(false)
 const activeIndex = ref(0)
 
-const selectedIndex = computed(() => Math.max(props.options.findIndex((o) => o.value === model.value), 0))
-const selectedLabel = computed(() => props.options[selectedIndex.value]?.label ?? '')
+const matchIndex = computed(() => props.options.findIndex((o) => o.value === model.value))
+const selectedIndex = computed(() => Math.max(matchIndex.value, 0))
+const selectedLabel = computed(() =>
+  matchIndex.value < 0 && props.placeholder !== undefined ? props.placeholder : (props.options[selectedIndex.value]?.label ?? ''),
+)
 
 function close() {
   open.value = false
@@ -39,7 +55,9 @@ async function show() {
 function choose(index: number) {
   const option = props.options[index]
   if (!option) return
+  const changed = option.value !== model.value
   model.value = option.value
+  if (changed) emit('change', option.value)
   close()
   trigger.value?.focus()
 }
@@ -49,6 +67,7 @@ function move(step: number) {
   list.value?.children[activeIndex.value]?.scrollIntoView({ block: 'nearest' })
 }
 function onKeydown(e: KeyboardEvent) {
+  if (props.disabled) return
   if (!open.value) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
@@ -87,15 +106,20 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentDown))
       aria-haspopup="listbox"
       :aria-expanded="open"
       :aria-controls="listId"
+      :aria-label="ariaLabel"
+      :aria-invalid="ariaInvalid || undefined"
+      :aria-describedby="ariaDescribedby"
+      :disabled="disabled"
       :class="[
         'flex w-full cursor-pointer items-center justify-between gap-3 border text-start font-medium text-ink',
-        'transition-colors duration-(--duration) ease-brand hover:border-line-strong',
-        open ? 'border-line-strong' : 'border-transparent',
+        'transition-colors duration-(--duration) ease-brand disabled:cursor-not-allowed disabled:opacity-45',
+        !bordered && ['hover:border-line-strong', open ? 'border-line-strong' : 'border-transparent'],
+        rounded && 'rounded-sm',
         triggerClass,
       ]"
       @click="open ? close() : show()"
     >
-      <span class="truncate">{{ selectedLabel }}</span>
+      <span :class="['truncate', matchIndex < 0 && placeholder !== undefined && 'text-ink-muted']">{{ selectedLabel }}</span>
       <ChevronDown
         :size="20"
         :stroke-width="1.5"
@@ -110,7 +134,10 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentDown))
       ref="list"
       role="listbox"
       :aria-activedescendant="`${listId}-${activeIndex}`"
-      class="absolute inset-x-0 top-full z-30 mt-2 max-h-72 overflow-y-auto border border-line bg-surface py-2 shadow-1"
+      :class="[
+        'absolute start-0 top-full z-30 mt-2 max-h-72 w-max max-w-sm min-w-full overflow-y-auto border border-line bg-surface py-2 shadow-1',
+        rounded && 'rounded-sm',
+      ]"
     >
       <li
         v-for="(option, index) in options"

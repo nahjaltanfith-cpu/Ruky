@@ -52,6 +52,8 @@ export type Field =
       max: number
       /** Fixed count: no add or delete (goals, paths). */
       fixed?: boolean
+      /** Every item always shown open, no collapse (short fixed lists: the two paths). */
+      alwaysOpen?: boolean
       /** The item field shown in its collapsed header. */
       titleKey: string
       fields: Field[]
@@ -93,6 +95,8 @@ const faq: Field = {
   singular: 'سؤال',
   max: 12,
   titleKey: 'q',
+  // Question and answer both in view: the answer is not hidden behind a click (user request)
+  alwaysOpen: true,
   fields: [
     { type: 'text', key: 'q', label: 'السؤال', max: 200 },
     { type: 'textarea', key: 'a', label: 'الإجابة', max: 1000, rows: 3 },
@@ -247,6 +251,8 @@ export const sectionFields: Record<SectionKey, Field[]> = {
       singular: 'مسار',
       max: 2,
       fixed: true,
+      // Only two: both stay open so they can be compared and edited side by side (user request)
+      alwaysOpen: true,
       titleKey: 'label',
       fields: [
         { type: 'text', key: 'label', label: 'اسم المسار', hint: 'مثل: للأفراد', max: 40 },
@@ -263,7 +269,12 @@ export const sectionFields: Record<SectionKey, Field[]> = {
           itemLabel: 'البند',
         },
         { type: 'text', key: 'cta_label', label: 'نص الزر', max: 40 },
-        { type: 'link', key: 'cta_link', label: 'وجهة الزر' },
+        {
+          type: 'link',
+          key: 'cta_link',
+          label: 'رابط الزر',
+          hint: 'الصفحة التي ينتقل إليها الزائر عند الضغط على الزر: اختر صفحة من الموقع، أو الصق رابطًا خارجيًا يبدأ بـ https://',
+        },
       ],
     },
   ],
@@ -363,6 +374,16 @@ export const sectionFields: Record<SectionKey, Field[]> = {
       ],
       blank: () => ({ title: '', text: '', tags: [], icon: 'briefcase', icon_image: null }),
     },
+    {
+      type: 'text',
+      key: 'request_title',
+      label: 'عنوان طلب الاستشارة',
+      hint: 'في القسم الكحلي أسفل الصفحة. الكلمة الأخيرة تظهر باللون المرجاني.',
+      max: 80,
+    },
+    { type: 'textarea', key: 'request_text', label: 'السطر تحت العنوان', max: 300, rows: 2 },
+    { type: 'text', key: 'request_button', label: 'نص الزر', hint: 'يفتح صفحة «تواصل معنا» على نوع «طلب استشارة».', max: 40 },
+    faq,
   ],
   governance: [pageTitle, pageLead],
   board: [
@@ -469,6 +490,15 @@ export const sectionFields: Record<SectionKey, Field[]> = {
     pageTitle,
     pageLead,
     { type: 'text', key: 'reply_note', label: 'ملاحظة مواعيد الرد', hint: 'أسفل بطاقة بيانات التواصل.', max: 200, optional: true },
+    {
+      type: 'image',
+      key: 'image',
+      label: 'الصورة بجانب النموذج',
+      hint: 'صورة طولية تحت طبقة داكنة. بدون صور نساء (قاعدة الموقع).',
+      // ContactView: <SiteImage label="مكتب جمعية رُقي" kind="place" bare>
+      fallback: { kind: 'temp', photos: fixed(tempPhotoUrl('مكتب جمعية رُقي', 'place')) },
+    },
+    { type: 'text', key: 'quote', label: 'الاقتباس على الصورة', hint: 'يظهر بين علامتي «» أسفل الصورة، وتحته اسم الجمعية.', max: 200 },
   ],
 }
 
@@ -581,6 +611,13 @@ export const sitePages: SitePage[] = [
     blocks: [
       { id: 'head', section: 'services', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
       { id: 'services', section: 'services', label: 'الخدمات', note: 'بطاقة لكل خدمة.', fields: ['items'] },
+      {
+        id: 'request',
+        section: 'services',
+        label: 'طلب استشارة والأسئلة',
+        note: 'القسم الكحلي أسفل الصفحة: العنوان والزر على جانب، والأسئلة على الجانب الآخر.',
+        fields: ['request_title', 'request_text', 'request_button', 'faq'],
+      },
     ],
   },
   {
@@ -642,6 +679,7 @@ export const sitePages: SitePage[] = [
     blocks: [
       { id: 'head', section: 'contact', label: 'رأس الصفحة', fields: ['page_title', 'page_lead'] },
       { id: 'note', section: 'contact', label: 'ملاحظة مواعيد الرد', fields: ['reply_note'] },
+      { id: 'photo', section: 'contact', label: 'الصورة والاقتباس', note: 'الجانب الآخر من البطاقة.', fields: ['image', 'quote'] },
     ],
   },
 ]

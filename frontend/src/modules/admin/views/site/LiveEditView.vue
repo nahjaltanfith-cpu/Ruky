@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiSelect from '@/shared/components/ui/UiSelect.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import { ArrowLeft, ArrowRight, ExternalLink, Monitor, MousePointerClick, RotateCw, Smartphone } from 'lucide-vue-next'
@@ -121,10 +122,17 @@ onBeforeRouteLeave(() => editor.release())
     <header class="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 sm:gap-3 sm:px-4">
       <RouterLink :to="{ name: 'admin.dashboard' }" class="btn btn-ghost btn-sm"><ArrowRight /> <span class="max-sm:hidden">لوحة التحكم</span></RouterLink>
       <label class="sr-only" for="live-page">الصفحة</label>
-      <select id="live-page" class="input h-8 w-auto text-sm" :value="page?.key ?? ''" @change="goTo(($event.target as HTMLSelectElement).value)">
-        <option v-if="!page" value="" disabled>صفحة أخرى</option>
-        <option v-for="p in sitePages" :key="p.key" :value="p.key">{{ p.label }}</option>
-      </select>
+      <UiSelect
+        id="live-page"
+        :model-value="page?.key ?? ''"
+        :options="sitePages.map((p) => ({ value: p.key, label: p.label }))"
+        placeholder="صفحة أخرى"
+        bordered
+        rounded
+        trigger-class="input h-8 text-sm"
+        class="w-44"
+        @change="goTo"
+      />
       <div class="seg ms-auto max-md:hidden" role="group" aria-label="حجم المعاينة">
         <button type="button" :aria-pressed="device === 'desktop'" @click="device = 'desktop'"><Monitor aria-hidden="true" /> شاشة كبيرة</button>
         <button type="button" :aria-pressed="device === 'mobile'" @click="device = 'mobile'"><Smartphone aria-hidden="true" /> جوال</button>

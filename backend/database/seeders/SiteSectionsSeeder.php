@@ -11,8 +11,10 @@ use RuntimeException;
 
 /**
  * Starting content of the editable site parts (the text the site shipped with).
- * Runs on every deploy: it only creates missing sections and never overwrites
- * what was edited in the CMS.
+ * Runs on every deploy: it creates missing sections, and adds to an existing
+ * section any field it does not hold yet (a field added after launch, e.g. the
+ * home hero headline), with its shipped value. It never overwrites a field
+ * that is already stored, so what was edited in the CMS stays.
  */
 final class SiteSectionsSeeder extends Seeder
 {
@@ -26,8 +28,21 @@ final class SiteSectionsSeeder extends Seeder
         }
 
         foreach (SiteSectionKey::cases() as $key) {
-            if (isset($defaults[$key->value])) {
-                SiteSection::query()->firstOrCreate(['key' => $key->value], ['data' => $defaults[$key->value]]);
+            $shipped = $defaults[$key->value] ?? null;
+            if (! is_array($shipped)) {
+                continue;
+            }
+
+            $section = SiteSection::query()->firstOrCreate(['key' => $key->value], ['data' => $shipped]);
+            if ($section->wasRecentlyCreated) {
+                continue;
+            }
+
+            $stored = is_array($section->data) ? $section->data : [];
+            $missing = array_diff_key($shipped, $stored);
+            if ($missing !== []) {
+                $section->data = [...$stored, ...$missing];
+                $section->save();
             }
         }
     }

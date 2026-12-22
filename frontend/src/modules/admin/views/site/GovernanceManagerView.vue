@@ -4,7 +4,6 @@ import { onBeforeRouteLeave } from 'vue-router'
 import {
   ArrowDown,
   ArrowUp,
-  ChevronDown,
   ExternalLink,
   FileText,
   FolderPlus,
@@ -307,7 +306,7 @@ const PRIVACY = 'قبل الرفع: تأكد أن الوثيقة لا تحتوي
           <div class="flex flex-wrap items-center gap-3 p-4 md:flex-nowrap md:gap-4 md:p-5">
             <button
               type="button"
-              class="flex min-w-0 flex-1 items-center gap-4 text-start max-md:basis-full"
+              class="group flex min-w-0 flex-1 items-center gap-4 text-start max-md:basis-full"
               :aria-expanded="openIds.has(folder.id)"
               :aria-controls="`gov-folder-${folder.id}`"
               @click="toggle(folder.id)"
@@ -328,7 +327,13 @@ const PRIVACY = 'قبل الرفع: تأكد أن الوثيقة لا تحتوي
                 <span :class="['status mt-1 md:hidden', folderStatus(folder).cls]">{{ folderStatus(folder).label }}</span>
               </span>
               <span :class="['status shrink-0 max-md:hidden', folderStatus(folder).cls]">{{ folderStatus(folder).label }}</span>
-              <ChevronDown :size="20" :stroke-width="1.5" :class="['shrink-0 text-ink-muted', openIds.has(folder.id) && 'rotate-180']" aria-hidden="true" />
+              <!-- Same open control as every dashboard list: a bare coral pencil (user request) -->
+              <Pencil
+                :size="20"
+                :stroke-width="1.5"
+                class="shrink-0 text-spark transition-colors duration-(--duration) ease-brand group-hover:text-accent-hover"
+                aria-hidden="true"
+              />
             </button>
             <div class="flex items-center gap-1 max-md:ms-auto">
               <button type="button" class="btn-icon" :disabled="fi === 0" :aria-label="`انقل مجلد «${folder.title}» لأعلى`" title="لأعلى" @click="moveFolder(fi, fi - 1)">

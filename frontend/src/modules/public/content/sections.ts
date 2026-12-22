@@ -115,7 +115,14 @@ export interface SiteSections {
     band_text: string | null
     band_title: string
   }
-  services: PageHead & { items: ServiceItem[] }
+  services: PageHead & {
+    items: ServiceItem[]
+    /** The navy request band at the bottom of the page; its last word is coral. */
+    request_title: string
+    request_text: string
+    request_button: string
+    faq: FaqItem[]
+  }
   governance: PageHead & { folders: GovFolder[] }
   /** Names and roles only: never ID numbers. The first member is the chairman. */
   board: PageHead & {
@@ -142,7 +149,13 @@ export interface SiteSections {
     band_text: string | null
     band_title: string
   }
-  contact: PageHead & { reply_note: string | null }
+  contact: PageHead & {
+    reply_note: string | null
+    /** The line quoted over the photo beside the form. */
+    quote: string
+    /** The photo beside the form; null keeps the temporary one. */
+    image: Asset
+  }
 }
 
 export type SectionKey = keyof SiteSections

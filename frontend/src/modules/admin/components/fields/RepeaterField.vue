@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, toRaw, watch } from 'vue'
-import { ArrowDown, ArrowUp, ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, GripVertical, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { num } from '@/modules/public/content/sections'
 import type { Field } from '../../content/schemas'
 import type { Errors } from '../../content/validate'
@@ -30,7 +30,7 @@ function keyOf(item: Item): number {
   return keys.get(raw)!
 }
 const openKeys = ref(new Set<number>())
-const isOpen = (item: Item) => openKeys.value.has(keyOf(item))
+const isOpen = (item: Item) => !!props.field.alwaysOpen || openKeys.value.has(keyOf(item))
 function toggle(item: Item, force?: boolean) {
   const next = new Set(openKeys.value)
   const k = keyOf(item)
@@ -106,15 +106,27 @@ watch(
             <GripVertical />
           </span>
           <span class="num-badge" aria-hidden="true">{{ num(i) }}</span>
+          <!-- Always-open lists: a plain title, nothing to toggle -->
+          <p v-if="field.alwaysOpen" class="flex min-h-10 min-w-0 flex-1 items-center gap-2 px-1 font-semibold">
+            <span class="truncate">{{ title(item) }}</span>
+            <span v-if="hasError(i)" class="status status-warning shrink-0">يحتاج مراجعة</span>
+          </p>
           <button
+            v-else
             type="button"
-            class="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-start font-semibold"
+            class="group flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-start font-semibold"
             :aria-expanded="isOpen(item)"
             @click="toggle(item)"
           >
             <span class="truncate">{{ title(item) }}</span>
             <span v-if="hasError(i)" class="status status-warning shrink-0">يحتاج مراجعة</span>
-            <ChevronDown :size="16" :stroke-width="1.5" :class="['ms-auto shrink-0 text-ink-muted', isOpen(item) && 'rotate-180']" aria-hidden="true" />
+            <!-- Open/close control: a bare coral pencil (user request: reads as "open to edit", unlike a chevron) -->
+            <Pencil
+              :size="16"
+              :stroke-width="1.5"
+              class="ms-auto size-8 shrink-0 p-2 text-spark transition-colors duration-(--duration) ease-brand group-hover:text-accent-hover"
+              aria-hidden="true"
+            />
           </button>
           <button type="button" class="btn-icon" :disabled="i === 0" :aria-label="`انقل «${title(item)}» لأعلى`" title="لأعلى" @click="move(i, i - 1)">
             <ArrowUp />

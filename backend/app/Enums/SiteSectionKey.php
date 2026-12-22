@@ -132,6 +132,15 @@ enum SiteSectionKey: string
                 'items.*.tags.*' => $text(40),
                 'items.*.icon' => $icon,
                 'items.*.icon_image' => $image,
+                // The request band at the bottom of the page: title, line, button and its questions.
+                ...$later([
+                    'request_title' => $text(80),
+                    'request_text' => $text(300),
+                    'request_button' => $text(40),
+                    'faq' => ['present', 'array', 'max:12'],
+                    'faq.*.q' => $text(200),
+                    'faq.*.a' => $text(1000),
+                ]),
             ],
             self::Governance => [
                 ...$pageHead,
@@ -194,6 +203,8 @@ enum SiteSectionKey: string
             self::Contact => [
                 ...$pageHead,
                 'reply_note' => $optional(200),
+                // The photo beside the form and the line quoted over it.
+                ...$later(['quote' => $text(200), 'image' => $image]),
             ],
         };
     }

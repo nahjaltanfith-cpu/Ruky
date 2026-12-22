@@ -43,6 +43,20 @@ final class SiteSectionTest extends AdminTestCase
         $this->assertSame('رؤية معدلة', SiteSection::query()->where('key', 'identity')->sole()->data['vision']);
     }
 
+    public function test_seeder_adds_fields_added_after_launch_without_touching_edits(): void
+    {
+        // A section saved before the home hero text became editable: no hero_title / hero_lead.
+        SiteSection::query()->create(['key' => 'about', 'data' => ['home_lead' => 'تعريف معدل', 'page_title' => 'من نحن']]);
+
+        $this->seed(SiteSectionsSeeder::class);
+
+        $data = SiteSection::query()->where('key', 'about')->sole()->data;
+        $this->assertSame('تعريف معدل', $data['home_lead']);
+        $this->assertArrayHasKey('hero_title', $data);
+        $this->assertNotSame('', $data['hero_title']);
+        $this->assertArrayHasKey('hero_lead', $data);
+    }
+
     public function test_author_cannot_edit_site_content(): void
     {
         $this->actingAsRole(Role::Author);
