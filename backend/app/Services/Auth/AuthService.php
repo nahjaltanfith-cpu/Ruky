@@ -77,6 +77,32 @@ final class AuthService
         return $user;
     }
 
+    public function updateProfile(User $user, string $name): User
+    {
+        $user->name = $name;
+        $user->save();
+        $this->audit->logChanges(AuditAction::Updated, $user);
+
+        return $user;
+    }
+
+    /**
+     * Sets a new password for the signed-in user (the request already checked the current one).
+     * The session id is renewed and «remember me» tokens on other devices stop working.
+     */
+    public function updatePassword(User $user, string $password, Request $request): void
+    {
+        $user->password = $password;
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
+
+        $this->audit->log(AuditAction::PasswordChanged, $user, userId: $user->id);
+    }
+
     public function logout(Request $request): void
     {
         $user = $this->guard()->user();

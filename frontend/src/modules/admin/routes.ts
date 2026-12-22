@@ -65,6 +65,13 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { permissions: ['audit.view'] },
       },
       {
+        // «حسابي»: every signed-in user, whatever the role.
+        path: 'account',
+        name: 'admin.account',
+        component: () => import('./views/AccountView.vue'),
+        meta: { title: 'حسابي' },
+      },
+      {
         path: 'forbidden',
         name: 'admin.forbidden',
         component: () => import('./views/ForbiddenView.vue'),

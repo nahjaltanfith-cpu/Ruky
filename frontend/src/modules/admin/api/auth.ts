@@ -10,6 +10,12 @@ export interface Credentials {
   remember?: boolean
 }
 
+export interface PasswordChange {
+  current_password: string
+  password: string
+  password_confirmation: string
+}
+
 export const authApi = {
   async login(credentials: Credentials): Promise<AuthUser> {
     await ensureCsrfCookie()
@@ -20,6 +26,17 @@ export const authApi = {
   async me(): Promise<AuthUser> {
     const { data } = await http.get<ResourceResponse<AuthUser>>(`${base}/me`)
     return data.data
+  },
+
+  /** «حسابي»: the signed-in user's own display name. */
+  async updateProfile(name: string): Promise<AuthUser> {
+    const { data } = await http.put<ResourceResponse<AuthUser>>(`${base}/profile`, { name })
+    return data.data
+  },
+
+  /** «حسابي»: a new password, with the current one as proof. */
+  async updatePassword(payload: PasswordChange): Promise<void> {
+    await http.put(`${base}/password`, payload)
   },
 
   async logout(): Promise<void> {

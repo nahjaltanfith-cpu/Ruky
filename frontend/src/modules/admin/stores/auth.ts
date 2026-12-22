@@ -65,5 +65,9 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value?.roles.includes(role) ?? false
   }
 
-  return { user, checked, isAuthenticated, fetchUser, login, logout, reset, can, canAny, hasRole }
+  async function updateName(name: string): Promise<void> {
+    user.value = await authApi.updateProfile(name)
+  }
+
+  return { user, checked, isAuthenticated, fetchUser, login, logout, reset, updateName, can, canAny, hasRole }
 })

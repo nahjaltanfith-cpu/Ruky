@@ -29,7 +29,7 @@ function pick(title: string) {
   <!-- Ways to support: each tile preselects its way in the form below -->
   <section class="mx-auto max-w-content px-6 py-16 md:py-24">
     <div v-bind="ed('donate', 'ways_title')">
-      <SectionHeading eyebrow="طرق الدعم" :title="d.ways_title" />
+      <SectionHeading :title="d.ways_title" />
     </div>
     <ol class="mt-12 grid gap-6 md:grid-cols-3" v-bind="ed('donate', 'ways')">
       <li v-for="(w, i) in d.ways" :key="i">

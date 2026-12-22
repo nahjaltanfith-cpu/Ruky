@@ -16,4 +16,5 @@ enum AuditAction: string
     case LoggedOut = 'logged_out';
     case LoginFailed = 'login_failed';
     case RolesChanged = 'roles_changed';
+    case PasswordChanged = 'password_changed';
 }

@@ -21,6 +21,7 @@ const actions: Record<string, string> = {
   logged_out: 'خرج من اللوحة',
   login_failed: 'محاولة دخول فاشلة',
   roles_changed: 'غيّر الصلاحيات',
+  password_changed: 'غيّر كلمة مروره',
 }
 const actionOptions = [{ value: '', label: 'كل العمليات' }, ...Object.entries(actions).map(([value, label]) => ({ value, label }))]
 const subjects: Record<string, string> = {

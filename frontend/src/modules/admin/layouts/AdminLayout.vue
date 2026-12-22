@@ -179,8 +179,19 @@ const initial = computed(() => (auth.user?.name ?? '؟').trim().charAt(0))
           <PencilLine /> التعديل المرئي على الموقع
         </RouterLink>
         <div class="flex items-center gap-3 px-1">
-          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-sm font-bold text-ivory" aria-hidden="true">{{ initial }}</span>
-          <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ auth.user?.name }}</span>
+          <!-- «حسابي»: the user's own name and password -->
+          <RouterLink
+            :to="{ name: 'admin.account' }"
+            class="flex min-w-0 flex-1 items-center gap-3 rounded-sm p-1 -m-1 transition-colors duration-(--duration) ease-brand hover:bg-bg"
+            :aria-current="route.name === 'admin.account' ? 'page' : undefined"
+            title="حسابي"
+          >
+            <span class="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-sm font-bold text-ivory" aria-hidden="true">{{ initial }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-semibold">{{ auth.user?.name }}</span>
+              <span class="block text-xs text-ink-muted">حسابي</span>
+            </span>
+          </RouterLink>
           <button type="button" class="btn-icon is-danger" title="تسجيل الخروج" aria-label="تسجيل الخروج" @click="logout"><LogOut /></button>
         </div>
       </div>

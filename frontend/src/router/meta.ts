@@ -10,6 +10,8 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** User needs at least one of these permissions. */
     permissions?: Permission[]
+    /** Breadcrumb and tab title for a dashboard screen that is not in the sidebar's «الإدارة» list. */
+    title?: string
   }
 }
 
